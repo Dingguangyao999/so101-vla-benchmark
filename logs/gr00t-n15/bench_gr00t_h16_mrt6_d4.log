@@ -1,0 +1,626 @@
+[2m2026-12-03T03:19:31.732788Z[0m [32m INFO[0m [2mre_perf_telemetry::telemetry[0m[2m:[0m Telemetry initialized [3menabled[0m[2m=[0mfalse [3mservice[0m[2m=[0mrerun [3mtrace_mode[0m[2m=[0m"off" [3mtraces[0m[2m=[0moff [3mlogs[0m[2m=[0moff [3mmetrics[0m[2m=[0moff [3mtracy[0m[2m=[0mfalse
+[2m2026-12-03T03:19:31.739393Z[0m [32m INFO[0m [2mwinit::platform_impl::linux::x11::window[0m[2m:[0m Guessed window scale factor: 1
+[2m2026-12-03T03:19:31.897261Z[0m [33m WARN[0m [2megui_wgpu::winit[0m[2m:[0m Transparent window was requested, but the active wgpu surface does not support a `CompositeAlphaMode` with transparency.
+INFO Rerun source: gr00t_so101_live.
+INFO GR00T server ready at 127.0.0.1:5555 (front + wrist).
+INFO Motion diagnostics: /home/ubuntu/dgy/logs/three-model-benchmark/bench_gr00t_h16_mrt6_d4_111918.jsonl
+[2m2026-12-03T03:19:31.985243Z[0m [32m INFO[0m [2mre_grpc_server[0m[2m:[0m Listening for gRPC connections on 0.0.0.0:9876. Connect by running `rerun --connect rerun+http://127.0.0.1:9876/proxy`
+INFO OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0) connected.
+[2m2026-12-03T03:19:33.732566Z[0m [33m WARN[0m [2mureq::unversioned::transport::no_proxy[0m[2m:[0m Enable feature socks-proxy to use proxy
+                                configured by environment variables
+INFO OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0) connected.
+INFO soarm_follower-dgy SOFollower connected.
+INFO Captured Home: {'shoulder_pan.pos': -5.538461538461538, 'shoulder_lift.pos': -97.05494505494505, 'elbow_flex.pos': 96.65934065934066, 'wrist_flex.pos': 55.604395604395606, 'wrist_roll.pos': 12.967032967032967, 'gripper.pos': 5.425318151373074}
+INFO Trial 1/1 for 50.0 s. Chunk: 16/16, target weight 0.30, step limit 0.9°, step change limit 0.25°.
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 10.586806297302246,
+                   'safe goal_pos': 10.286671131949095}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 13.84571647644043,
+                   'safe goal_pos': 13.367716008037508}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 20.787094116210938,
+                   'safe goal_pos': 17.520428667113194}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 20.782793045043945,
+                   'safe goal_pos': 17.922304085733423}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 19.106386184692383,
+                   'safe goal_pos': 18.72605492297388}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 21.21803855895996,
+                   'safe goal_pos': 20.467515070328197}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 34.07682800292969,
+                   'safe goal_pos': 33.997320830542535}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 34.07393264770508,
+                   'safe goal_pos': 33.997320830542535}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 35.88988494873047,
+                   'safe goal_pos': 34.33221701272606}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 42.02849197387695,
+                   'safe goal_pos': 39.75753516409913}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 42.93524932861328,
+                   'safe goal_pos': 39.75753516409913}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 42.4525260925293,
+                   'safe goal_pos': 40.15941058271936}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 17.402921676635742,
+                   'safe goal_pos': 18.380442062960483}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 34.30744552612305,
+                   'safe goal_pos': 34.064300066979236}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 34.275272369384766,
+                   'safe goal_pos': 34.064300066979236}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 54.725019166756034,
+                         'safe goal_pos': 55.010989010989015}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 3.921501874923706,
+                   'safe goal_pos': 4.180843938379102}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.4882884996646,
+                         'safe goal_pos': 61.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.27586856684297,
+                         'safe goal_pos': 61.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.44230769230769,
+                         'safe goal_pos': 61.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.452402202899634,
+                         'safe goal_pos': 61.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.329145108736476,
+                         'safe goal_pos': 61.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.44230769230769,
+                         'safe goal_pos': 61.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.33265676645133,
+                         'safe goal_pos': 61.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.90195861816406,
+                         'safe goal_pos': 61.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.556205045259915,
+                         'safe goal_pos': 61.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.40477900672326,
+                         'safe goal_pos': 61.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.26292967411921,
+                         'safe goal_pos': 61.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.19230769230769,
+                         'safe goal_pos': 61.604395604395606}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.01648351648352,
+                         'safe goal_pos': 61.604395604395606}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.39242048997146,
+                         'safe goal_pos': 61.42857142857143}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.002747252747255,
+                         'safe goal_pos': 61.34065934065934}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 61.002747252747255,
+                         'safe goal_pos': 61.16483516483517}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.73901098901099,
+                         'safe goal_pos': 60.81318681318682}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.21153846153847,
+                         'safe goal_pos': 60.549450549450555}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.46153846153847}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.12371626633865,
+                         'safe goal_pos': 60.46153846153847}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.21153846153847,
+                         'safe goal_pos': 60.37362637362638}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.37362637362638}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.12362637362638,
+                         'safe goal_pos': 60.37362637362638}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.097589001275175,
+                         'safe goal_pos': 60.37362637362638}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.75346141225584,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.66796715917275,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.15683288574219,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.207617187500006,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.78571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.25694623674666,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.92509831019811,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.06195220947266,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.28571428571429}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 60.03571428571429,
+                         'safe goal_pos': 60.197802197802204}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.93406593406594,
+                         'safe goal_pos': 60.197802197802204}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.87362637362638,
+                         'safe goal_pos': 60.197802197802204}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.947802197802204,
+                         'safe goal_pos': 60.10989010989012}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.77197802197803,
+                         'safe goal_pos': 59.93406593406593}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.83241758241755,
+                         'safe goal_pos': 59.93406593406593}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.73980501615084,
+                         'safe goal_pos': 59.93406593406593}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.68406593406593,
+                         'safe goal_pos': 59.93406593406593}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.473866952749404,
+                         'safe goal_pos': 59.58241758241758}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.047237919398704,
+                         'safe goal_pos': 59.58241758241758}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.33241758241758,
+                         'safe goal_pos': 59.58241758241758}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 59.33241758241758,
+                         'safe goal_pos': 59.4065934065934}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 58.980769230769226,
+                         'safe goal_pos': 59.318681318681314}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 58.980769230769226,
+                         'safe goal_pos': 59.05494505494505}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 58.54120879120879,
+                         'safe goal_pos': 58.79120879120879}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 58.277472527472526,
+                         'safe goal_pos': 58.35164835164835}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 57.92362271822416,
+                         'safe goal_pos': 58.175824175824175}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{'shoulder_lift': {'original goal_pos': 57.75, 'safe goal_pos': 58.0}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 57.70194091796875,
+                         'safe goal_pos': 57.91208791208791}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 57.574175824175825,
+                         'safe goal_pos': 57.824175824175825}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 57.48626373626374,
+                         'safe goal_pos': 57.73626373626374}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 57.39835164835165,
+                         'safe goal_pos': 57.64835164835165}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 57.38461538461539,
+                         'safe goal_pos': 57.56043956043956}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 57.14835164835165,
+                         'safe goal_pos': 57.56043956043956}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 57.31043956043956,
+                         'safe goal_pos': 57.472527472527474}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 57.13461538461539,
+                         'safe goal_pos': 57.472527472527474}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 57.222527472527474,
+                         'safe goal_pos': 57.2967032967033}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 56.870879120879124,
+                         'safe goal_pos': 57.120879120879124}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 56.69505494505495,
+                         'safe goal_pos': 56.857142857142854}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 56.343406593406584,
+                         'safe goal_pos': 56.59340659340659}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 56.17394632192758,
+                         'safe goal_pos': 56.24175824175824}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.85868847186749,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.815934065934066,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.96548344538762,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.15384615384615}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.90384615384615,
+                         'safe goal_pos': 56.065934065934066}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.72802197802198,
+                         'safe goal_pos': 56.065934065934066}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.815934065934066,
+                         'safe goal_pos': 56.065934065934066}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.815934065934066,
+                         'safe goal_pos': 56.065934065934066}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.815934065934066,
+                         'safe goal_pos': 56.065934065934066}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.815934065934066,
+                         'safe goal_pos': 56.065934065934066}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.815934065934066,
+                         'safe goal_pos': 56.065934065934066}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.815934065934066,
+                         'safe goal_pos': 56.065934065934066}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.565934065934066,
+                         'safe goal_pos': 56.065934065934066}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.565934065934066,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.53393202561598,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.64010989010989,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.64010989010989,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.64010989010989,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.64010989010989,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.64010989010989,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.64010989010989,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.64010989010989,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.64010989010989,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.64010989010989,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.64010989010989,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.64010989010989,
+                         'safe goal_pos': 55.89010989010989}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.64010989010989,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.464285714285715,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 8.545095443725586,
+                   'safe goal_pos': 7.540522438044206},
+    'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.74044088845725,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.45807625906808,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.5521978021978,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 8.958970069885254,
+                   'safe goal_pos': 9.137307434695243}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.382288952993534,
+                         'safe goal_pos': 55.8021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.56179525229681,
+                         'safe goal_pos': 55.62637362637363}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 54.939126893014944,
+                         'safe goal_pos': 55.53846153846154}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.220134441669174,
+                         'safe goal_pos': 55.45054945054945}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.32110666128305,
+                         'safe goal_pos': 55.362637362637365}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.02472527472528,
+                         'safe goal_pos': 55.27472527472528}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 55.145830946702226,
+                         'safe goal_pos': 55.27472527472528}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 54.52472527472528,
+                         'safe goal_pos': 54.747252747252745}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 54.126821631127655,
+                         'safe goal_pos': 54.21978021978022}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 53.62752325037024,
+                         'safe goal_pos': 54.043956043956044}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 53.61813186813187,
+                         'safe goal_pos': 53.86813186813187}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 53.4960941021259,
+                         'safe goal_pos': 53.78021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 53.44230769230769,
+                         'safe goal_pos': 53.78021978021978}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 53.53021978021978,
+                         'safe goal_pos': 53.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 53.354395604395606,
+                         'safe goal_pos': 53.69230769230769}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 53.44230769230769,
+                         'safe goal_pos': 53.604395604395606}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 53.42671614426833,
+                         'safe goal_pos': 53.51648351648352}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 53.39642333984375,
+                         'safe goal_pos': 53.42857142857143}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 53.28206024169922,
+                         'safe goal_pos': 53.34065934065934}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 53.14384178748498,
+                         'safe goal_pos': 53.34065934065934}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 53.127834762113125,
+                         'safe goal_pos': 53.16483516483517}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 52.899727571927585,
+                         'safe goal_pos': 53.07692307692308}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 52.32655974168044,
+                         'safe goal_pos': 52.46153846153846}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 51.94651718139648,
+                         'safe goal_pos': 52.285714285714285}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 51.85989010989011,
+                         'safe goal_pos': 52.02197802197802}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 51.50824175824176,
+                         'safe goal_pos': 51.934065934065934}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 51.00824175824176,
+                         'safe goal_pos': 51.494505494505496}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 50.38720691351666,
+                         'safe goal_pos': 50.7032967032967}}
+WARNING Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 48.91872237608101,
+                         'safe goal_pos': 49.2967032967033}}
+INFO Trial 1 complete. Holding the measured pose until stable.
+INFO Trial 1 stabilized. Returning to the captured Home.
+WARNING Waypoint shoulder_lift.pos lagged by 5.1° (<=8.0°); continuing toward Home.
+WARNING Waypoint shoulder_lift.pos lagged by 5.0° (<=8.0°); continuing toward Home.
+INFO SO-ARM reached its initial arm and gripper positions.
+INFO Home verified after trial 1: {'shoulder_pan.pos': -5.8901098901098905, 'shoulder_lift.pos': -96.52747252747253, 'elbow_flex.pos': 96.65934065934066, 'wrist_flex.pos': 56.395604395604394, 'wrist_roll.pos': 12.967032967032967, 'gripper.pos': 4.8894842598794375}
+INFO OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0) disconnected.
+INFO OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0) disconnected.
+INFO soarm_follower-dgy SOFollower disconnected.
+INFO Trial ended.
+[2m2026-12-03T03:20:47.098079Z[0m [33m WARN[0m [2mre_viewer::app[0m[2m:[0m Data source has left unexpectedly: h2 protocol error: error reading a body from connection, source: rerun+http://127.0.0.1:9880/proxy

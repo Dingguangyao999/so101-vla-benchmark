@@ -1,0 +1,33 @@
+# Model weights & optimizer checkpoints (host large weights on Hugging Face Hub instead)
+*.safetensors
+*.pt
+*.pth
+*.bin
+*.ckpt
+*.onnx
+checkpoints/
+outputs/
+
+# Raw datasets & large trace files (host datasets on Hugging Face Datasets instead)
+*.mp4
+*.avi
+*.mkv
+*.parquet
+*.jsonl
+datasets/
+tests/dgytestsshuju/
+
+# Local caches, logs, and Python artifacts
+cache/
+runs/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+
+# Secrets, local env, OS files
+.env
+.env.*
+*.pem
+*.key
+.DS_Store

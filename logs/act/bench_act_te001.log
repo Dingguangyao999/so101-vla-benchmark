@@ -1,0 +1,1120 @@
+INFO 2026-12-03 11:21:31 _rollout.py:233 Initializing rerun visualization (ip=None, port=9877)
+[2m2026-12-03T03:21:31.551154Z[0m [33m WARN[0m [2mureq::unversioned::transport::no_proxy[0m[2m:[0m Enable feature socks-proxy to use proxy
+                                configured by environment variables
+[2m2026-12-03T03:21:31.551464Z[0m [32m INFO[0m [2mre_perf_telemetry::telemetry[0m[2m:[0m Telemetry initialized [3menabled[0m[2m=[0mfalse [3mservice[0m[2m=[0mrerun [3mtrace_mode[0m[2m=[0m"off" [3mtraces[0m[2m=[0moff [3mlogs[0m[2m=[0moff [3mmetrics[0m[2m=[0moff [3mtracy[0m[2m=[0mfalse
+[2m2026-12-03T03:21:31.558346Z[0m [32m INFO[0m [2mwinit::platform_impl::linux::x11::window[0m[2m:[0m Guessed window scale factor: 1
+[2m2026-12-03T03:21:31.761875Z[0m [33m WARN[0m [2megui_wgpu::winit[0m[2m:[0m Transparent window was requested, but the active wgpu surface does not support a `CompositeAlphaMode` with transparency.
+[2m2026-12-03T03:21:31.915954Z[0m [32m INFO[0m [2mre_grpc_server[0m[2m:[0m Listening for gRPC connections on 0.0.0.0:9877. Connect by running `rerun --connect rerun+http://127.0.0.1:9877/proxy`
+INFO 2026-12-03 11:21:31 _rollout.py:250 Building rollout context...
+INFO 2026-12-03 11:21:31 /context.py:501 Loading policy from '/home/ubuntu/dgy/outputs/train/act_so101_pick_place_50/checkpoints/last/pretrained_model'...
+Loading weights from local directory
+INFO 2026-12-03 11:21:32 /context.py:538 Policy loaded: type=act, device=cuda
+INFO 2026-12-03 11:21:32 /context.py:647 Creating inference engine (type=sync)...
+INFO 2026-12-03 11:21:32 /factory.py:193 Creating inference engine: sync
+INFO 2026-12-03 11:21:32 ence/sync.py:71 SyncInferenceEngine initialized (device=cuda, action_keys=6)
+INFO 2026-12-03 11:21:32 /context.py:380 Connecting robot (so_follower)...
+[2m2026-12-03T03:21:33.550898Z[0m [33m WARN[0m [2mureq::unversioned::transport::no_proxy[0m[2m:[0m Enable feature socks-proxy to use proxy
+                                configured by environment variables
+INFO 2026-12-03 11:21:33 a_opencv.py:198 OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0) connected.
+INFO 2026-12-03 11:21:35 a_opencv.py:198 OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0) connected.
+INFO 2026-12-03 11:21:35 follower.py:128 soarm_follower-dgy SOFollower connected.
+INFO 2026-12-03 11:21:35 /context.py:382 Robot connected: so_follower
+INFO 2026-12-03 11:21:35 /context.py:385 Captured initial robot position (6 keys)
+INFO 2026-12-03 11:21:35 /context.py:672 Rollout context assembled successfully
+INFO 2026-12-03 11:21:35 _rollout.py:254 Rollout strategy: base
+INFO 2026-12-03 11:21:35 _rollout.py:255 Robot: so100_follower | FPS: 30 | Duration: 35.0s
+INFO 2026-12-03 11:21:35 ies/core.py:112 Starting inference engine...
+INFO 2026-12-03 11:21:35 ence/sync.py:87 Resetting sync inference state (policy + processors)
+INFO 2026-12-03 11:21:35 ence/sync.py:79 SyncInferenceEngine started (inline mode — no background thread)
+INFO 2026-12-03 11:21:35 ies/core.py:116 Inference engine started
+INFO 2026-12-03 11:21:35 gies/base.py:42 Base strategy ready
+INFO 2026-12-03 11:21:35 _rollout.py:270 Rollout setup complete, starting rollout...
+INFO 2026-12-03 11:21:35 gies/base.py:60 Base strategy control loop started
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 81.93082427978516,
+                      'safe goal_pos': 91.65934065934066},
+    'shoulder_lift': {   'original goal_pos': -88.0575942993164,
+                         'safe goal_pos': -91.52747252747253}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 81.50560760498047,
+                      'safe goal_pos': 91.65934065934066},
+    'shoulder_lift': {   'original goal_pos': -87.82160949707031,
+                         'safe goal_pos': -91.52747252747253},
+    'shoulder_pan': {   'original goal_pos': -10.958715438842773,
+                        'safe goal_pos': -10.89010989010989}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 81.07701873779297,
+                      'safe goal_pos': 91.65934065934066},
+    'shoulder_lift': {   'original goal_pos': -87.08761596679688,
+                         'safe goal_pos': -91.52747252747253},
+    'shoulder_pan': {   'original goal_pos': -11.256834030151367,
+                        'safe goal_pos': -10.89010989010989}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 80.64241790771484,
+                      'safe goal_pos': 90.95604395604396},
+    'shoulder_lift': {   'original goal_pos': -86.6129150390625,
+                         'safe goal_pos': -90.2967032967033}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 79.96157836914062,
+                      'safe goal_pos': 89.9010989010989},
+    'shoulder_lift': {   'original goal_pos': -85.81584167480469,
+                         'safe goal_pos': -88.89010989010988}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 79.05958557128906,
+                      'safe goal_pos': 89.10989010989012},
+    'shoulder_lift': {   'original goal_pos': -84.49813079833984,
+                         'safe goal_pos': -87.83516483516483}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 77.86332702636719,
+                      'safe goal_pos': 88.31868131868131},
+    'shoulder_lift': {   'original goal_pos': -82.97429656982422,
+                         'safe goal_pos': -86.34065934065934}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 76.9866943359375,
+                      'safe goal_pos': 87.52747252747253},
+    'shoulder_lift': {   'original goal_pos': -82.05335235595703,
+                         'safe goal_pos': -85.1978021978022}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 76.18598175048828,
+                      'safe goal_pos': 86.64835164835165},
+    'shoulder_lift': {   'original goal_pos': -81.17180633544922,
+                         'safe goal_pos': -84.14285714285714}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 75.47087860107422,
+                      'safe goal_pos': 85.76923076923077},
+    'shoulder_lift': {   'original goal_pos': -80.58467102050781,
+                         'safe goal_pos': -82.47252747252747}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 74.9034423828125,
+                      'safe goal_pos': 84.89010989010988},
+    'shoulder_lift': {   'original goal_pos': -80.17155456542969,
+                         'safe goal_pos': -81.41758241758242}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 74.40281677246094,
+                      'safe goal_pos': 84.18681318681318},
+    'shoulder_lift': {   'original goal_pos': -79.88217163085938,
+                         'safe goal_pos': -80.53846153846153}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 73.96894836425781,
+                      'safe goal_pos': 83.13186813186813}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 73.4743423461914,
+                      'safe goal_pos': 82.42857142857143}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 72.73523712158203,
+                      'safe goal_pos': 81.63736263736264}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 71.91439819335938,
+                      'safe goal_pos': 80.67032967032966}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 71.1531982421875,
+                      'safe goal_pos': 79.87912087912088}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{'elbow_flex': {'original goal_pos': 70.36727142333984, 'safe goal_pos': 79.0}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 69.56452941894531,
+                      'safe goal_pos': 78.12087912087912}}
+WARNING 2026-12-03 11:21:35 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 68.80728149414062,
+                      'safe goal_pos': 77.24175824175825}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 68.05522918701172,
+                      'safe goal_pos': 76.45054945054945}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 67.37149047851562,
+                      'safe goal_pos': 75.57142857142857}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 66.69618225097656,
+                      'safe goal_pos': 74.6043956043956}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 66.01930236816406,
+                      'safe goal_pos': 73.81318681318682}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 65.3646469116211,
+                      'safe goal_pos': 72.84615384615384}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 64.66912078857422,
+                      'safe goal_pos': 72.05494505494505}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 63.998287200927734,
+                      'safe goal_pos': 71.17582417582418}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 63.37456130981445,
+                      'safe goal_pos': 70.20879120879121}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 62.753047943115234,
+                      'safe goal_pos': 69.41758241758242}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 62.072776794433594,
+                      'safe goal_pos': 68.53846153846153}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 61.360687255859375,
+                      'safe goal_pos': 67.65934065934066}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 60.646915435791016,
+                      'safe goal_pos': 66.6923076923077}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 59.93826675415039,
+                      'safe goal_pos': 65.81318681318682}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 59.23717498779297,
+                      'safe goal_pos': 64.93406593406593}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 58.54532241821289,
+                      'safe goal_pos': 64.05494505494505}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 57.86478042602539,
+                      'safe goal_pos': 63.175824175824175}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 57.190738677978516,
+                      'safe goal_pos': 62.20879120879121}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 56.562828063964844,
+                      'safe goal_pos': 61.41758241758242}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 55.913448333740234,
+                      'safe goal_pos': 60.53846153846153}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 55.30168914794922,
+                      'safe goal_pos': 59.57142857142857}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 54.68350601196289,
+                      'safe goal_pos': 58.78021978021978}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 54.033451080322266,
+                      'safe goal_pos': 57.9010989010989}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 53.406124114990234,
+                      'safe goal_pos': 56.934065934065934}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 52.78841018676758,
+                      'safe goal_pos': 56.142857142857146}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 52.14130401611328,
+                      'safe goal_pos': 55.26373626373626}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 51.52500534057617,
+                      'safe goal_pos': 54.2967032967033}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 50.931209564208984,
+                      'safe goal_pos': 53.417582417582416}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 50.3027458190918,
+                      'safe goal_pos': 52.62637362637363}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 49.693973541259766,
+                      'safe goal_pos': 51.65934065934066}}
+WARNING 2026-12-03 11:21:36 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 49.0930290222168,
+                      'safe goal_pos': 50.86813186813187}}
+WARNING 2026-12-03 11:21:37 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 48.48160934448242,
+                      'safe goal_pos': 49.81318681318681}}
+WARNING 2026-12-03 11:21:37 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 47.888973236083984,
+                      'safe goal_pos': 49.02197802197802}}
+WARNING 2026-12-03 11:21:37 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 47.31273651123047,
+                      'safe goal_pos': 48.142857142857146}}
+WARNING 2026-12-03 11:21:37 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 46.75130081176758,
+                      'safe goal_pos': 47.26373626373626}}
+WARNING 2026-12-03 11:21:37 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 46.189300537109375,
+                      'safe goal_pos': 46.38461538461539}}
+INFO 2026-12-03 11:21:40 t/status.py:113 Rollout: loop 28.9/30 Hz · over budget 0/144 · starved 0 · infer 6.8 ms (worst 201.6) · process 1.57 GiB · GPU 2.98/47.4 GiB
+INFO 2026-12-03 11:21:45 t/status.py:113 Rollout: loop 29.9/30 Hz · over budget 0/150 · starved 0 · infer 6.7 ms (worst 12.9) · process 1.57 GiB · GPU 2.97/47.4 GiB
+WARNING 2026-12-03 11:21:47 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 29.106712341308594,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:47 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 29.067256927490234,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:47 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 29.016448974609375,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:47 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.978389739990234,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:47 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.94329071044922,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.90642547607422,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.867576599121094,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.834941864013672,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.834667205810547,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.843246459960938,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.840557098388672,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.847713470458984,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.842041015625,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.83739471435547,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.837635040283203,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.840702056884766,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.831111907958984,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.8394775390625,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.82876968383789,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.81838607788086,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.823806762695312,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.81945037841797,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.80899429321289,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.78775405883789,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.76239013671875,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.746719360351562,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.731643676757812,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.692901611328125,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.64541244506836,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.620338439941406,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.623409271240234,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.620773315429688,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.615215301513672,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.613346099853516,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:48 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.602630615234375,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.5892333984375,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.61923599243164,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.636173248291016,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.64600372314453,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.661300659179688,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.68518829345703,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.690170288085938,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.69219207763672,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.696151733398438,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.694263458251953,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.686965942382812,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.68777084350586,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.698753356933594,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.7078857421875,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.716045379638672,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.73093032836914,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.74643325805664,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.762142181396484,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.786014556884766,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.81324005126953,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.8385009765625,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.872474670410156,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.90154266357422,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.927997589111328,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.950862884521484,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.980175018310547,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 29.00872039794922,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 29.043575286865234,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 29.071792602539062,
+                         'safe goal_pos': 29.10989010989011}}
+WARNING 2026-12-03 11:21:49 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 29.10593032836914,
+                         'safe goal_pos': 29.10989010989011}}
+INFO 2026-12-03 11:21:50 t/status.py:113 Rollout: loop 29.9/30 Hz · over budget 0/150 · starved 0 · infer 6.6 ms (worst 12.9) · process 1.57 GiB · GPU 2.95/47.4 GiB
+WARNING 2026-12-03 11:21:53 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 20.743484497070312,
+                   'safe goal_pos': 20.67314132618888}}
+WARNING 2026-12-03 11:21:53 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 22.271835327148438,
+                   'safe goal_pos': 22.07970529135968}}
+WARNING 2026-12-03 11:21:53 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 23.79840850830078,
+                   'safe goal_pos': 23.486269256530473}}
+WARNING 2026-12-03 11:21:53 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 25.32073211669922,
+                   'safe goal_pos': 24.892833221701274}}
+WARNING 2026-12-03 11:21:53 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 26.76211929321289,
+                   'safe goal_pos': 26.299397186872067}}
+WARNING 2026-12-03 11:21:53 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 28.224102020263672,
+                   'safe goal_pos': 27.705961152042867}}
+WARNING 2026-12-03 11:21:53 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 29.617748260498047,
+                   'safe goal_pos': 29.112525117213664}}
+WARNING 2026-12-03 11:21:53 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 30.987342834472656,
+                   'safe goal_pos': 30.51908908238446}}
+WARNING 2026-12-03 11:21:53 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 32.29090881347656,
+                   'safe goal_pos': 31.858673811118557}}
+WARNING 2026-12-03 11:21:53 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 33.52499008178711,
+                   'safe goal_pos': 33.26523777628935}}
+WARNING 2026-12-03 11:21:53 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 34.70208740234375,
+                   'safe goal_pos': 34.67180174146014}}
+INFO 2026-12-03 11:21:55 t/status.py:113 Rollout: loop 29.9/30 Hz · over budget 0/150 · starved 0 · infer 6.4 ms (worst 12.8) · process 1.57 GiB · GPU 2.95/47.4 GiB
+INFO 2026-12-03 11:22:00 t/status.py:113 Rollout: loop 29.9/30 Hz · over budget 0/150 · starved 0 · infer 6.5 ms (worst 12.8) · process 1.57 GiB · GPU 2.98/47.4 GiB
+WARNING 2026-12-03 11:22:03 le_timer.py:407 Control loop is running slower (8.2 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-03 11:22:05 t/status.py:113 Rollout: loop 29.4/30 Hz · over budget 1/148 · starved 0 · infer 6.7 ms (worst 118.4) · process 1.57 GiB · GPU 2.98/47.4 GiB
+INFO 2026-12-03 11:22:10 gies/base.py:67 Duration limit reached (35s)
+INFO 2026-12-03 11:22:10 gies/base.py:93 Base strategy control loop ended
+INFO 2026-12-03 11:22:10 le_timer.py:617 Cadence summary — whole run · target 30 Hz (33.3 ms budget per tick): 1040 ticks, 1039 judged
+  effective cadence: 29.71 Hz over 35.0 s measured
+  ticks over the 33.3 ms work budget: 1/1039 (0.1%) — work mean 10.6 ms, worst 122.0 ms
+  loop-body steps (share of measured work):
+    observe      mean   1.09 ms · worst   1.80 ms ·  10.0% of work · 1040 calls
+    process_obs  mean   0.01 ms · worst   0.02 ms ·   0.1% of work · 1040 calls
+    infer        mean   7.61 ms · worst 201.68 ms ·  70.3% of work · 1040 calls
+    send         mean   1.01 ms · worst   1.32 ms ·   9.3% of work · 1040 calls
+    telemetry    mean   1.01 ms · worst   2.59 ms ·   9.3% of work · 1040 calls
+    query        mean   0.01 ms · worst   0.02 ms ·   0.1% of work · 1040 calls
+  pacing headroom: 22.8 ms slept per tick on average (max 24.7 ms) — near zero means the loop is saturated
+INFO 2026-12-03 11:22:10 ies/core.py:299 Stopping inference engine...
+INFO 2026-12-03 11:22:10 ence/sync.py:83 SyncInferenceEngine stopped
+INFO 2026-12-03 11:22:10 ies/core.py:321 Returning robot to initial position before shutdown...
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 31.6996336996337,
+                         'safe goal_pos': 32.18681318681319}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 31.080179080179086,
+                         'safe goal_pos': 32.18681318681319}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 30.46072446072446,
+                         'safe goal_pos': 32.0989010989011}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 29.841269841269845,
+                         'safe goal_pos': 32.010989010989015}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 29.22181522181522,
+                         'safe goal_pos': 31.92307692307692}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 28.602360602360605,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 27.982905982905987,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 27.363451363451365,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 26.743996743996746,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 26.124542124542124,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 25.50508750508751,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 24.885632885632894,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 24.266178266178265,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 23.64672364672365,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 23.02726902726903,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 22.407814407814413,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 21.788359788359795,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 21.16890516890517,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 20.549450549450555,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 19.929995929995933,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 19.31054131054131,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 18.691086691086696,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 18.071632071632074,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 17.452177452177455,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 16.832722832722833,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 16.213268213268215,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 15.593813593813598,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 14.974358974358978,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 14.354904354904356,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 13.735449735449738,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 13.11599511599512,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:10 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 12.496540496540504,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 11.877085877085875,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 11.25763125763126,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 10.638176638176642,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 10.018722018722023,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 9.399267399267401,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 8.77981277981278,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 8.160358160358165,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 7.540903540903546,
+                         'safe goal_pos': 31.835164835164832}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 6.921448921448924,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 6.301994301994306,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 5.682539682539687,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 5.063085063085069,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 4.443630443630447,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 3.824175824175825,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 3.204721204721203,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 2.585266585266588,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 1.965811965811966,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 1.3463573463573404,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 0.7269027269027291,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': 0.10744810744810707,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -0.5120065120065078,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -1.1314611314611263,
+                         'safe goal_pos': 31.747252747252745}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -1.7509157509157554,
+                         'safe goal_pos': 31.483516483516482}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -2.3703703703703667,
+                         'safe goal_pos': 31.21978021978022}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -2.9898249898249887,
+                         'safe goal_pos': 30.86813186813187}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -3.6092796092796107,
+                         'safe goal_pos': 30.516483516483518}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -4.228734228734222,
+                         'safe goal_pos': 30.07692307692308}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -4.848188848188851,
+                         'safe goal_pos': 29.725274725274723}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -5.467643467643462,
+                         'safe goal_pos': 29.373626373626372}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -6.087098087098084,
+                         'safe goal_pos': 28.934065934065934}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -6.706552706552706,
+                         'safe goal_pos': 28.582417582417584}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -7.326007326007321,
+                         'safe goal_pos': 28.142857142857146}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -7.945461945461943,
+                         'safe goal_pos': 27.7032967032967}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -8.564916564916565,
+                         'safe goal_pos': 27.35164835164835}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -9.184371184371177,
+                         'safe goal_pos': 26.824175824175825}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -9.803825803825802,
+                         'safe goal_pos': 26.47252747252747}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -10.423280423280417,
+                         'safe goal_pos': 26.12087912087912}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -11.042735042735039,
+                         'safe goal_pos': 25.593406593406595}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -11.662189662189661,
+                         'safe goal_pos': 25.153846153846153}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -12.281644281644272,
+                         'safe goal_pos': 24.802197802197803}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -12.901098901098898,
+                         'safe goal_pos': 24.36263736263736}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -13.520553520553523,
+                         'safe goal_pos': 23.923076923076923}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -14.140008140008135,
+                         'safe goal_pos': 23.483516483516482}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -14.759462759462757,
+                         'safe goal_pos': 23.043956043956044}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -15.378917378917379,
+                         'safe goal_pos': 22.604395604395606}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -15.998371998371994,
+                         'safe goal_pos': 22.252747252747252}}
+WARNING 2026-12-03 11:22:11 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -16.61782661782662,
+                         'safe goal_pos': 21.813186813186814}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -17.23728123728123,
+                         'safe goal_pos': 21.285714285714285}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -17.856735856735853,
+                         'safe goal_pos': 20.934065934065934}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -18.476190476190478,
+                         'safe goal_pos': 20.494505494505493}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -19.095645095645093,
+                         'safe goal_pos': 20.054945054945055}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -19.71509971509972,
+                         'safe goal_pos': 19.615384615384617}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -20.334554334554337,
+                         'safe goal_pos': 19.175824175824175}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -20.954008954008952,
+                         'safe goal_pos': 18.736263736263737}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -21.573463573463574,
+                         'safe goal_pos': 18.296703296703296}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -22.19291819291819,
+                         'safe goal_pos': 17.945054945054945}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -22.812372812372807,
+                         'safe goal_pos': 17.417582417582416}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -23.431827431827433,
+                         'safe goal_pos': 16.978021978021978}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -24.051282051282048,
+                         'safe goal_pos': 16.53846153846154}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -24.67073667073667,
+                         'safe goal_pos': 16.0989010989011}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -25.29019129019129,
+                         'safe goal_pos': 15.65934065934066}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -25.909645909645903,
+                         'safe goal_pos': 15.131868131868131}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -26.52910052910053,
+                         'safe goal_pos': 14.692307692307693}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -27.148555148555143,
+                         'safe goal_pos': 14.252747252747252}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -27.768009768009765,
+                         'safe goal_pos': 13.813186813186814}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -28.387464387464387,
+                         'safe goal_pos': 13.285714285714285}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -29.006919006919,
+                         'safe goal_pos': 12.846153846153847}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -29.626373626373624,
+                         'safe goal_pos': 12.406593406593405}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -30.24582824582825,
+                         'safe goal_pos': 11.967032967032967}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -30.865282865282868,
+                         'safe goal_pos': 11.52747252747253}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -31.484737484737476,
+                         'safe goal_pos': 11.0}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -32.104192104192094,
+                         'safe goal_pos': 10.56043956043956}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -32.72364672364672,
+                         'safe goal_pos': 10.12087912087912}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -33.343101343101345,
+                         'safe goal_pos': 9.593406593406593}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -33.96255596255597,
+                         'safe goal_pos': 9.153846153846153}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -34.58201058201059,
+                         'safe goal_pos': 8.626373626373626}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -35.20146520146519,
+                         'safe goal_pos': 8.098901098901099}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -35.82091982091981,
+                         'safe goal_pos': 7.659340659340659}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -36.44037444037444,
+                         'safe goal_pos': 7.131868131868131}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -37.059829059829056,
+                         'safe goal_pos': 6.604395604395604}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -37.679283679283685,
+                         'safe goal_pos': 6.076923076923077}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -38.298738298738286,
+                         'safe goal_pos': 5.549450549450549}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -38.918192918192915,
+                         'safe goal_pos': 5.1098901098901095}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -39.53764753764753,
+                         'safe goal_pos': 4.4945054945054945}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -40.15710215710216,
+                         'safe goal_pos': 4.054945054945055}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -40.77655677655678,
+                         'safe goal_pos': 3.615384615384615}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -41.39601139601138,
+                         'safe goal_pos': 3.0879120879120876}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -42.01546601546601,
+                         'safe goal_pos': 2.5604395604395602}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -42.634920634920626,
+                         'safe goal_pos': 2.032967032967033}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -43.254375254375255,
+                         'safe goal_pos': 1.5054945054945055}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -43.87382987382988,
+                         'safe goal_pos': 0.9780219780219781}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -44.4932844932845,
+                         'safe goal_pos': 0.4505494505494507}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -45.112739112739106,
+                         'safe goal_pos': -0.07692307692307665}}
+WARNING 2026-12-03 11:22:12 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -45.73219373219372,
+                         'safe goal_pos': -0.604395604395604}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -46.35164835164835,
+                         'safe goal_pos': -1.1318681318681318}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -46.97110297110298,
+                         'safe goal_pos': -1.7472527472527473}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -47.590557590557594,
+                         'safe goal_pos': -2.2747252747252746}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -48.2100122100122,
+                         'safe goal_pos': -2.89010989010989}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -48.829466829466824,
+                         'safe goal_pos': -3.417582417582418}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -49.448921448921446,
+                         'safe goal_pos': -4.032967032967033}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -50.06837606837607,
+                         'safe goal_pos': -4.56043956043956}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -50.68783068783069,
+                         'safe goal_pos': -5.087912087912088}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -51.30728530728531,
+                         'safe goal_pos': -5.7032967032967035}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -51.92673992673993,
+                         'safe goal_pos': -6.318681318681318}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -52.546194546194535,
+                         'safe goal_pos': -6.934065934065934}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -53.16564916564916,
+                         'safe goal_pos': -7.461538461538462}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -53.785103785103786,
+                         'safe goal_pos': -8.164835164835164}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -54.404558404558415,
+                         'safe goal_pos': -8.780219780219781}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -55.024013024013016,
+                         'safe goal_pos': -9.395604395604396}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -55.64346764346763,
+                         'safe goal_pos': -10.098901098901099}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -56.26292226292226,
+                         'safe goal_pos': -10.714285714285715}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -56.88237688237688,
+                         'safe goal_pos': -11.329670329670328}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -57.50183150183151,
+                         'safe goal_pos': -12.032967032967033}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -58.12128612128612,
+                         'safe goal_pos': -12.64835164835165}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -58.740740740740726,
+                         'safe goal_pos': -13.351648351648352}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -59.360195360195355,
+                         'safe goal_pos': -14.054945054945055}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -59.97964997964998,
+                         'safe goal_pos': -14.67032967032967}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -60.59910459910461,
+                         'safe goal_pos': -15.373626373626374}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -61.21855921855923,
+                         'safe goal_pos': -16.076923076923077}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -61.83801383801382,
+                         'safe goal_pos': -16.692307692307693}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -62.45746845746845,
+                         'safe goal_pos': -17.483516483516482}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -63.07692307692307,
+                         'safe goal_pos': -18.274725274725277}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -63.6963776963777,
+                         'safe goal_pos': -18.978021978021978}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -64.31583231583232,
+                         'safe goal_pos': -19.68131868131868}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -64.93528693528692,
+                         'safe goal_pos': -20.560439560439562}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -65.55474155474154,
+                         'safe goal_pos': -21.263736263736263}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -66.17419617419617,
+                         'safe goal_pos': -22.054945054945055}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -66.7936507936508,
+                         'safe goal_pos': -22.75824175824176}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -67.41310541310543,
+                         'safe goal_pos': -23.63736263736264}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -68.03256003256003,
+                         'safe goal_pos': -24.428571428571427}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -68.65201465201464,
+                         'safe goal_pos': -25.21978021978022}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -69.27146927146927,
+                         'safe goal_pos': -26.0989010989011}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -69.89092389092389,
+                         'safe goal_pos': -26.978021978021978}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -70.51037851037852,
+                         'safe goal_pos': -27.857142857142858}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -71.12983312983313,
+                         'safe goal_pos': -28.736263736263737}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -71.74928774928773,
+                         'safe goal_pos': -29.615384615384617}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -72.36874236874236,
+                         'safe goal_pos': -30.582417582417584}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -72.98819698819699,
+                         'safe goal_pos': -31.46153846153846}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -73.60765160765162,
+                         'safe goal_pos': -32.42857142857143}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -74.22710622710622,
+                         'safe goal_pos': -33.30769230769231}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -74.84656084656083,
+                         'safe goal_pos': -34.27472527472527}}
+WARNING 2026-12-03 11:22:13 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -75.46601546601546,
+                         'safe goal_pos': -35.24175824175824}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -76.08547008547009,
+                         'safe goal_pos': -36.20879120879121}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -76.70492470492471,
+                         'safe goal_pos': -37.175824175824175}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -77.32437932437932,
+                         'safe goal_pos': -38.23076923076923}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -77.94383394383395,
+                         'safe goal_pos': -39.285714285714285}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -78.56328856328855,
+                         'safe goal_pos': -40.34065934065934}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -79.18274318274318,
+                         'safe goal_pos': -41.30769230769231}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -79.8021978021978,
+                         'safe goal_pos': -42.27472527472528}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -80.42165242165242,
+                         'safe goal_pos': -43.417582417582416}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -81.04110704110704,
+                         'safe goal_pos': -44.472527472527474}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -81.66056166056165,
+                         'safe goal_pos': -45.43956043956044}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -82.28001628001628,
+                         'safe goal_pos': -46.582417582417584}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -82.89947089947088,
+                         'safe goal_pos': -47.637362637362635}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -83.51892551892551,
+                         'safe goal_pos': -48.69230769230769}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -84.13838013838014,
+                         'safe goal_pos': -49.747252747252745}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -84.75783475783477,
+                         'safe goal_pos': -50.8021978021978}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -85.37728937728937,
+                         'safe goal_pos': -51.857142857142854}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -85.99674399674399,
+                         'safe goal_pos': -53.0}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -86.61619861619862,
+                         'safe goal_pos': -54.142857142857146}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -87.23565323565323,
+                         'safe goal_pos': -55.1978021978022}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -87.85510785510786,
+                         'safe goal_pos': -56.252747252747255}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -88.47456247456248,
+                         'safe goal_pos': -57.395604395604394}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -89.09401709401708,
+                         'safe goal_pos': -58.53846153846154}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -89.7134717134717,
+                         'safe goal_pos': -59.59340659340659}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -90.33292633292633,
+                         'safe goal_pos': -60.73626373626374}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -90.95238095238096,
+                         'safe goal_pos': -61.967032967032964}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -91.57183557183556,
+                         'safe goal_pos': -63.02197802197802}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'shoulder_lift': {   'original goal_pos': -92.19129019129018,
+                         'safe goal_pos': -64.25274725274726}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 92.46398046398045,
+                      'safe goal_pos': 92.42857142857143},
+    'shoulder_lift': {   'original goal_pos': -92.81074481074481,
+                         'safe goal_pos': -65.3956043956044}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 93.16320716320716,
+                      'safe goal_pos': 93.13186813186813},
+    'shoulder_lift': {   'original goal_pos': -93.43019943019942,
+                         'safe goal_pos': -66.53846153846155}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 93.86243386243386,
+                      'safe goal_pos': 93.74725274725274},
+    'shoulder_lift': {   'original goal_pos': -94.04965404965405,
+                         'safe goal_pos': -67.76923076923077}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 94.56166056166057,
+                      'safe goal_pos': 94.36263736263736},
+    'shoulder_lift': {   'original goal_pos': -94.66910866910868,
+                         'safe goal_pos': -68.91208791208791}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 95.26088726088724,
+                      'safe goal_pos': 94.97802197802197},
+    'shoulder_lift': {   'original goal_pos': -95.28856328856327,
+                         'safe goal_pos': -70.05494505494505}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 95.96011396011396,
+                      'safe goal_pos': 95.50549450549451},
+    'shoulder_lift': {   'original goal_pos': -95.9080179080179,
+                         'safe goal_pos': -71.1978021978022}}
+WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 96.65934065934066,
+                      'safe goal_pos': 96.20879120879121},
+    'shoulder_lift': {   'original goal_pos': -96.52747252747253,
+                         'safe goal_pos': -72.42857142857143}}
+INFO 2026-12-03 11:22:15 ies/core.py:398 SO-ARM reached its initial arm and gripper positions.
+INFO 2026-12-03 11:22:15 ies/core.py:327 Disconnecting robot: disable_torque_on_disconnect=False; a prior hold command does not guarantee pose retention after disconnect
+INFO 2026-12-03 11:22:15 a_opencv.py:637 OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0) disconnected.
+INFO 2026-12-03 11:22:15 a_opencv.py:637 OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0) disconnected.
+INFO 2026-12-03 11:22:15 follower.py:234 soarm_follower-dgy SOFollower disconnected.
+INFO 2026-12-03 11:22:15 ies/base.py:102 Base strategy teardown complete
+INFO 2026-12-03 11:22:15 _rollout.py:283 Rollout finished

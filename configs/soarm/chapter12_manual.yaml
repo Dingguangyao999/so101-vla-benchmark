@@ -1,0 +1,39 @@
+# Use record_chapter12.sh to save timestamped datasets under tests/dgytestsshuju.
+manual_episode_control: true
+display_data: true
+display_mode: rerun
+display_port: 9877
+# The viewer updates at 10 Hz while the control loop and dataset run at 30 Hz.
+display_fps: 10
+display_compressed_images: false
+play_sounds: false
+robot:
+  type: so101_follower
+  port: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00
+  id: soarm_follower-dgy
+  cameras:
+    external:
+      type: opencv
+      index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0
+      width: 640
+      height: 480
+      fps: 30
+      fourcc: MJPG
+    wrist:
+      type: opencv
+      index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0
+      width: 640
+      height: 480
+      fps: 30
+      fourcc: MJPG
+teleop:
+  type: so101_leader
+  port: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5CBC057919-if00
+  id: my_awesome_leader-dgy
+dataset:
+  repo_id: dgy/soarm_pick_place
+  single_task: Pick up the object and place it at the target
+  fps: 30
+  # 0 means unlimited. A positive limit stops new episodes but still allows B and Q.
+  num_episodes: 0
+  push_to_hub: false

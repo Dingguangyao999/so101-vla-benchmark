@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SO-ARM · GR00T N1.5 微调记录</title>
+  <style>
+    body { max-width: 64rem; margin: 3rem auto; padding: 0 1.25rem; font: 1rem/1.65 system-ui, sans-serif; }
+    h1, h2 { line-height: 1.25; }
+    h2 { margin-top: 2.4rem; }
+    pre { padding: 1rem; overflow: auto; border: 1px solid #8886; border-radius: .5rem; background: #8881; }
+    code { overflow-wrap: anywhere; }
+    pre code { overflow-wrap: normal; }
+    dt { font-weight: 650; margin-top: .8rem; }
+    dd { margin-left: 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>SO-ARM · GR00T N1.5 微调记录</h1>
+  <p>2026-12-02。正式微调完成，共 10,000 步，训练用时 33 分 37 秒，全程平均训练 Loss 为 0.0610。最终权重在 <a href="./checkpoint-10000/">checkpoint-10000</a>。两个权重分片与索引一致。重新加载后，用第 0、24、49 条示教的中间帧做离线推理，三组均输出 16 步动作，每步含 5 个关节值和 1 个夹爪值。真机抓放效果待评估。</p>
+  <p><a href="./train.log">训练日志</a> · <a href="./final-inference-check.log">离线推理日志</a> · <a href="https://wiki.seeedstudio.com/cn/robotics/soarm_physical_ai_course_chapter_21/">Seeed 第 21 章</a></p>
+
+  <h2>环境、数据和权重</h2>
+  <dl>
+    <dt>独立环境</dt>
+    <dd><code>gr00t</code> · Python 3.10.22 · PyTorch 2.5.1+cu124 · torchvision 0.20.1+cu124 · CUDA 12.4 · FlashAttention 2.7.1.post4。已在 RTX 4090 D 上运行 BF16 FlashAttention，环境启用 <code>PYTHONNOUSERSITE=1</code>。</dd>
+    <dt>Isaac-GR00T 源码</dt>
+    <dd><code>/home/ubuntu/dgy/Isaac-GR00T-n1.5</code> · <code>n1.5-release</code> · <code>4af2b622892f7dcb5aae5a3fb70bcb02dc217b96</code>。</dd>
+    <dt>第 20 章的数据</dt>
+    <dd><code>/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013_gr00t_n15_v21</code> · LeRobot v2.1，50 条、33,947 帧、30 FPS。外部相机映射到 <code>video.front</code>，腕部相机映射到 <code>video.wrist</code>。任务指令是 <code>Pick up the object and place it at the target</code>。</dd>
+    <dt>预训练权重</dt>
+    <dd><code>/home/ubuntu/dgy/cache/pretrained/nvidia/GR00T-N1.5-3B</code> · NVIDIA 版本 <code>869830fc749c35f34771aa5209f923ac57e4564e</code>，三个分片均已通过官方 SHA-256 校验。</dd>
+  </dl>
+
+  <h2>第 21 章正式训练命令</h2>
+  <p>下面是本次正式训练的完整启动命令。课程使用 10,000 步，本机沿用已通过两步验证的 batch size 2。</p>
+  <pre><code>source /home/ubuntu/miniconda3/etc/profile.d/conda.sh
+conda activate gr00t
+cd /home/ubuntu/dgy/Isaac-GR00T-n1.5
+
+run_dir=/home/ubuntu/dgy/outputs/train/gr00t_n15_so101_pick_place_50
+mkdir -p "$run_dir"
+
+PYTHONNOUSERSITE=1 NO_ALBUMENTATIONS_UPDATE=1 HF_HUB_OFFLINE=1 TF_CPP_MIN_LOG_LEVEL=3 \
+python -u scripts/gr00t_finetune.py \
+  --dataset-path /home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013_gr00t_n15_v21 \
+  --base-model-path /home/ubuntu/dgy/cache/pretrained/nvidia/GR00T-N1.5-3B \
+  --num-gpus 1 \
+  --output-dir "$run_dir" \
+  --max-steps 10000 \
+  --save-steps 1000 \
+  --batch-size 2 \
+  --dataloader-num-workers 2 \
+  --dataloader-prefetch-factor 2 \
+  --data-config so100_dualcam \
+  --embodiment-tag new_embodiment \
+  --video-backend torchvision_av \
+  --report-to tensorboard 2&gt;&amp;1 | tee -a "$run_dir/train.log"</code></pre>
+  <p>复现两步验证时，使用一个新的输出目录，把 <code>--max-steps</code> 和 <code>--save-steps</code> 都改成 <code>2</code>。其余训练参数与上面相同。</p>
+  <dl>
+    <dt><code>--dataset-path</code> / <code>--base-model-path</code></dt>
+    <dd>分别指定本机的 v2.1 数据副本和 NVIDIA 预训练底座。</dd>
+    <dt><code>--data-config so100_dualcam</code> / <code>--embodiment-tag new_embodiment</code></dt>
+    <dd>读取两个相机、5 个关节值、1 个夹爪值和任务指令，沿用 SO-ARM 微调的本体标签。每次生成长度为 16 的动作分块。</dd>
+    <dt><code>--num-gpus 1</code> / <code>--batch-size 2</code></dt>
+    <dd>单卡训练，每步处理两条样本。默认冻结视觉塔和语言模型，更新动作投影层和 DiT 动作头。默认学习率为 <code>1e-4</code>。</dd>
+    <dt><code>--dataloader-num-workers 2</code> / <code>--dataloader-prefetch-factor 2</code></dt>
+    <dd>两个加载进程，每个进程预取两个 batch。</dd>
+    <dt><code>--max-steps 10000</code> / <code>--save-steps 1000</code></dt>
+    <dd>训练 10,000 步，每隔 1,000 步保存一次。脚本保留了 6000、7000、8000、9000 和 10000 步的周期 checkpoint。</dd>
+    <dt><code>--video-backend torchvision_av</code></dt>
+    <dd>课程的解码方式通过了本机 AV1 视频读取验证。本机的 Decord 0.6.0 读取这批 AV1 视频会失败。</dd>
+    <dt><code>--report-to tensorboard</code> / <code>--output-dir</code></dt>
+    <dd>Loss 写到输出目录的 <code>runs/</code>，权重和归一化元数据随各个 <code>checkpoint-*</code> 保存，终端输出写到 <code>train.log</code>。</dd>
+  </dl>
+
+  <h2>第 21 章推理服务和真机客户端</h2>
+  <p>在终端 1 启动推理服务。看到 <code>Server is ready and listening on ...:5555</code> 后，保持终端 1 运行。</p>
+  <pre><code>source /home/ubuntu/miniconda3/etc/profile.d/conda.sh
+conda activate gr00t
+cd /home/ubuntu/dgy/Isaac-GR00T-n1.5
+
+NO_ALBUMENTATIONS_UPDATE=1 HF_HUB_OFFLINE=1 \
+python -u scripts/inference_service.py \
+  --server \
+  --model-path /home/ubuntu/dgy/outputs/train/gr00t_n15_so101_pick_place_50/checkpoint-10000 \
+  --embodiment-tag new_embodiment \
+  --data-config so100_dualcam \
+  --denoising-steps 4 \
+  --port 5555</code></pre>
+  <p>在终端 2 用 <code>soarm</code> 环境启动本机 SO-101 客户端。Rerun 由客户端自动打开，诊断日志记录每步的模型预测、实际发送目标和实测位置。首次 12 秒诊断已结束，记录到 295 步。下面的命令将下一轮试跑延长到 25 秒。</p>
+  <pre><code>source /home/ubuntu/miniconda3/etc/profile.d/conda.sh
+conda activate soarm
+
+trace_dir=/home/ubuntu/dgy/logs/gr00t-n15/trials
+mkdir -p "$trace_dir"
+
+PYTHONPATH=/home/ubuntu/dgy/cache/gr00t-client-deps \
+python -u /home/ubuntu/dgy/scripts/gr00t_so101_client.py \
+  --policy-host 127.0.0.1 \
+  --policy-port 5555 \
+  --robot-port /dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00 \
+  --robot-id soarm_follower-dgy \
+  --front-camera /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0 \
+  --wrist-camera /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0 \
+  --width 640 \
+  --height 480 \
+  --fps 30 \
+  --fourcc MJPG \
+  --lang-instruction "Pick up the object and place it at the target" \
+  --action-horizon 8 \
+  --max-relative-target 3 \
+  --arm-smoothing 0.20 \
+  --arm-step-limit 0.60 \
+  --arm-acceleration-limit 0.20 \
+  --display-rerun \
+  --rerun-port 9880 \
+  --trace-path "$trace_dir/gr00t-$(date +%Y%m%d-%H%M%S).jsonl" \
+  --timeout 25</code></pre>
+  <p>客户端会等待 Enter。将物体和盒子摆到采集时的位置，把机械臂放在示教起点附近，手离开工作区，再回到终端 2 按 Enter。每次从 16 步动作中执行前 8 步，再用新画面推理。目标相对当前值的偏差限制为关节 3°、夹爪 3 个百分点。最多发送 25 秒控制指令，按 Ctrl+C 可以提前停止并保持当前位置。串口关闭后舵机继续保持扭矩。</p>
+  <p>在三条示教的九个片段上抽查，GR00T 预测块内相邻目标的最大关节跳变中位数为 3.60°，示教相邻动作的中位数为 0.35°。试算每 16 步重新推理的切换跳变也大于每 8 步的结果。诊断试跑保留 8 步执行长度，降低了新目标的权重，将生成的单步关节目标变化限制为 0.60°，相邻两步的目标变化量之差限制为 0.20°。这三项平滑参数只作用于五个关节。</p>
+  <p>新版由客户端启动端口 9880 上的本机实时流，并自动打开同版本 Rerun。<code>gr00t_so101_live</code> 会显示等待开始、正在试跑和结束状态。按 Enter 后可查看外部相机、腕部相机、实测关节位置和已发送的动作。流在试跑结束时关闭，窗口可以回看已收到的记录。</p>
+  <p>首次 12 秒真机日志显示，五个关节发送目标的单步变化均在 0.60° 以内，夹爪发送目标最多约 3%。起步时肩部左右转角约为 −14.5°，而 50 条示教起始角度在 −8.3° 到 −0.7°。抽查六条示教的对应画面，模型在开爪阶段能够输出开爪动作，其中部分示教在 13 至 15 秒才明显开爪。下一轮从接近采集时的姿势开始，并留出完成抓放的时间。</p>
+  <p>25 秒复测写入 606 步。实测夹爪到 9.81 秒首次超过 10%，最高 27.26%。Rerun 回放末帧显示海绵仍在桌上。该轮起步肩部左右转角为 −20.4°，与最接近的示教起点仍差 12.1°。下次保持参数与物体布置一致，先将肩部左右转角调到示教起点范围（−8.3° 至 −0.7°，中位数约 −4°）。</p>
+  <p>完整动作块复测沿用同一条终端 2 命令，将 <code>--action-horizon</code> 设为 <code>16</code>，<code>--timeout</code> 设为 <code>40</code>。起步肩部左右转角为 −9.85°，夹爪开度为 21.77%。40 秒内执行了 67 个完整动作块，共 1,072 步。实测单步最大关节变化的第 95 百分位为 0.62°，8 步复测为 0.88°。Rerun 显示夹爪靠近海绵，海绵最终仍在桌上。两次起点、试跑时长也有差异，单次比较只能描述这两轮表现。</p>
+  <p>随后用 9 条示教的 27 个画面对比 4、8、12 步去噪。8 步的离线合爪阶段开度误差从 6.75 降到 6.61 个百分点。真机保留完整 16 步执行、40 秒和平滑限幅，改用 8 步去噪。该轮发出 1,039 步，实测关节单步变化第 95 百分位仍为 0.62°，推理往返中位数从 52.7 ms 增到 72.0 ms。第 15 秒后夹爪实测最大开度只有 5.4%，海绵留在桌上。海绵朝向和机械臂起点在两轮之间也有变化，本次暂保留课程的 4 步去噪。</p>
+  <h2>同起点对照与自动回位</h2>
+  <p>沿用终端 2 的命令，将 <code>--action-horizon 8</code> 改为 <code>--trial-horizons 16 12 8</code>，并设 <code>--timeout 35</code>。客户端在首次启动时读取五个关节与夹爪的位置作为 Home。每轮结束后，沿该轮实测姿态逆向退回，最后复用 ACT 所用的 LeRobot 回位验证。关节误差不超过 1°、夹爪误差不超过 2 个百分点并稳定保持后，才等待下一轮。</p>
+  <p>两次首轮都完成了 16 步试跑，回位在中间路径点停止。首轮中间误差为 8.1°，加入分段等待复测后肘关节在一处路径点仍差 2.1°。最新版本将中间点允许误差调为 3.5°，保留最终的 Home 验收阈值，已通过模拟测试。真机重新验证前，外部相机看到了靠近抓取位置的灰色零件，连续试跑停下等待现场确认。</p>
+
+  <h2>12 月 2 日接续进度与长行程回位修复</h2>
+  <p>上面两次回位失败后，旧版退出释放了扭矩，机械臂下落，后来由操作者手动摆回。这两次不计作自动回位成功。现已改成结束推理后锁定当前实测姿势，连续稳定半秒才开始沿实测路径返回。中断或回位异常时发保持指令，退出时保留舵机扭矩。小幅真机测试已确认 Home，肩部误差 0.35°，夹爪误差 0.67 个百分点，串口关闭一秒后六个舵机的扭矩状态均为启用。<a href="../../../logs/gr00t-n15/trials/gr00t-hold-home-check-20261202-150811.log">回位验证日志</a>。</p>
+  <p><strong>15:42 首轮 12 步（35 秒）真机分析：</strong>该轮已稳定抓起海绵（第 23 秒起张爪、约第 31 秒闭合夹紧海绵）并开始向右侧搬运（肩部转角由 −32° 移至 −17°），受限于 <code>--arm-smoothing 0.20</code> 与 <code>--arm-step-limit 0.60</code> 带来的速度上限（约 15°/s，低于示教中位 P95 速度约 40°/s），第 35 秒超时截断了后续搬运入盒。<a href="../../../logs/gr00t-n15/trials/gr00t-hold-series-20261202-154214.jsonl">15:42 轨迹日志</a>。同时，机械臂平伸时受重力下垂影响（<code>shoulder_lift</code> 实测滞后目标约 3.9°），原客户端在回位期间沿用 <code>--max-relative-target 3</code> 限制了抬升力矩，导致回位在半空停止并触发 <code>stopped_in_hold</code>。实机六个舵机全程保持 <code>Torque_Enable=1</code>，未发生失矩下落。</p>
+  <p><strong>零失矩归位与长行程 <code>return_home()</code> 修复：</strong>先在不调用 <code>disable_torque()</code> 的前提下直连串口，原地松爪放下海绵并沿逆向轨迹安全退回 Home，断口后确认六个舵机扭矩保持启用、误差不超过 0.70°。<a href="../../../logs/gr00t-n15/trials/gr00t-rescue-home-20261202-160100.log">零失矩归位日志</a>。随后更新了 <a href="../../../scripts/gr00t_so101_client.py">gr00t_so101_client.py</a> 的 <code>return_home()</code>：回位期间临时将 <code>max_relative_target</code> 放宽至 <code>8.0°</code>（结束后恢复），将逆向路径按 ≥15° 抽稀以减少滞后停顿，中间点采用 25°/s 插值与 ≤5°（最迟 ≤8° 容错）重力自适应等待，最终仍通过 LeRobot 的严格 Home 验收（关节 ≤1°、夹爪 ≤2%），并新增可选 <code>--no-prompt</code> 参数（默认仍保留 Enter 确认）。离线模拟验证了 4° 重力下垂下正常回位及 12°+ 阻塞时安全报错退出并保持扭矩。</p>
+
+  <h2>12 → 16 → 8 步 55 秒长行程对照结果</h2>
+  <p>使用同一 <code>checkpoint-10000</code>（4 步去噪、平滑 0.20、步长上限 0.60°、加速度上限 0.20°）在海绵竖立于抓取区的同一初始摆位下连续完成三组 55 秒对照，<strong>三组长行程自动回位全部一次通过（<code>Home verified</code>）</strong>，退出后六个舵机均保持扭矩，未出现失矩下落：</p>
+  <ul>
+    <li><strong>12 步（55 秒，1,444 步 / 121 块）</strong>：单步实测最大变化 P95 为 <code>0.70°</code>，推理延迟中位数 <code>51.3 ms</code>。完成了张爪（22.6%）→ 合爪（2.7%）→ 移至盒上方（<code>pan +22.8°</code>）→ 松爪（38.9%），本轮未夹住海绵（海绵仍竖立在桌面）。回位后 Home 最大关节误差 <code>0.88°</code>、夹爪 <code>0.47%</code>。<a href="../../../logs/gr00t-n15/trials/gr00t-hold-h12-20261202-160326.jsonl">h12 轨迹</a> · <a href="../../../logs/gr00t-n15/trials/gr00t-hold-h12-20261202-160326.terminal.log">终端日志</a></li>
+    <li><strong>16 步（55 秒，1,489 步 / 94 块，当前最佳）</strong>：单步实测最大变化 P95 最低（<code>0.62°</code>），推理延迟中位数 <code>50.7 ms</code>，有效推进步数最多，夹爪张开最充分（实测最高 <code>50.1%</code>）。完整走出「抓取区张爪（~23s）→ 合爪（~27s）→ 右移至盒上方（<code>pan +24.3°</code>）→ 盒上方松爪（46.9%）」完整节奏，本轮抓空未入盒（海绵仍竖立）。回位后 Home 最大关节误差 <code>0.88°</code>、夹爪 <code>0.47%</code>。<a href="../../../logs/gr00t-n15/trials/gr00t-hold-h16-20261202-160632.jsonl">h16 轨迹</a> · <a href="../../../logs/gr00t-n15/trials/gr00t-hold-h16-20261202-160632.terminal.log">终端日志</a></li>
+    <li><strong>8 步（55 秒，1,366 步 / 171 块）</strong>：切换最频繁，单步实测最大变化 P95 最高（<code>0.79°</code>），推理延迟中位数 <code>50.3 ms</code>。55 秒内仅停留在抓取区外缘（<code>lift_max 8.9°</code>、夹爪最高 <code>19.0%</code>），既未抓住也未向盒子搬运。回位后 Home 最大关节误差 <code>0.79°</code>、夹爪 <code>0.54%</code>。<a href="../../../logs/gr00t-n15/trials/gr00t-hold-h8-20261202-160825.jsonl">h8 轨迹</a> · <a href="../../../logs/gr00t-n15/trials/gr00t-hold-h8-20261202-160825.terminal.log">终端日志</a></li>
+  </ul>
+  <p><strong>抬升限幅排查与 <code>max-relative-target 6</code> 验证：</strong>复查 <code>h12</code> / <code>h16</code> 日志发现，机械臂平伸时（<code>lift ≈ 55°–58°</code>），<code>--max-relative-target 3</code> 会把 <code>shoulder_lift</code> 抬升指令截断在当前位置 −3°，在重力载荷下不足以克服下垂，造成短暂冻结；且 <code>0.20 / 0.60 / 0.20</code> 使均值跟踪滞后约 <code>3.0°</code>。放宽至 <code>--trial-horizons 16 --max-relative-target 6 --arm-smoothing 0.30 --arm-step-limit 0.90 --arm-acceleration-limit 0.25 --timeout 50</code> 实测一轮（1,358 步 / 85 块、延迟 <code>50.9 ms</code>）：五关节均值跟踪滞后降至 <code>2.46°</code>，单步实测变化 P95 为 <code>0.88°</code>（无剧烈抖动），第 29.5 秒即抵达盒上方（<code>pan +22.0°</code> 至 <code>+29.1°</code>）并稳定松爪（<code>44.6%</code>）；该轮在第 20.7 秒 <code>lift 12.3°</code> 处提前合爪并轻推海绵，海绵仍竖立桌面、未入盒。长行程自动回位第 4 次一次通过（<code>Home verified</code>，误差 ≤<code>0.97°</code> / <code>0.47%</code>），六个舵机均保持扭矩（温度 34–38°C）。<a href="../../../logs/gr00t-n15/trials/gr00t-hold-h16-mrt6-20261202-161228.jsonl">h16-mrt6 轨迹</a> · <a href="../../../logs/gr00t-n15/trials/gr00t-hold-h16-mrt6-20261202-161228.terminal.log">终端日志</a></p>
+  <p>综合来看，GR00T N1.5 当前最优客户端参数为 <strong>16 步 + <code>max-relative-target 6</code> + <code>0.30 / 0.90 / 0.25</code> + 50 秒</strong>（动作最完整、跟踪滞后最小且自动回位已连续 4/4 次验证通过）。上午 ACT 的 60 步抓放成功记录可在 <a href="../act_so101_pick_place_50/soarm-workflow-guide.html">ACT 操作文档</a> 查阅。</p>
+  <pre><code>source /home/ubuntu/miniconda3/etc/profile.d/conda.sh
+conda activate soarm
+
+trace_dir=/home/ubuntu/dgy/logs/gr00t-n15/trials
+mkdir -p "$trace_dir"
+
+PYTHONPATH=/home/ubuntu/dgy/cache/gr00t-client-deps \
+python -u /home/ubuntu/dgy/scripts/gr00t_so101_client.py \
+  --policy-host 127.0.0.1 --policy-port 5555 \
+  --robot-port /dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00 \
+  --robot-id soarm_follower-dgy \
+  --front-camera /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0 \
+  --wrist-camera /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0 \
+  --width 640 --height 480 --fps 30 --fourcc MJPG \
+  --lang-instruction "Pick up the object and place it at the target" \
+  --trial-horizons 16 --max-relative-target 6 \
+  --arm-smoothing 0.30 --arm-step-limit 0.90 --arm-acceleration-limit 0.25 \
+  --display-rerun --rerun-port 9880 \
+  --trace-path "$trace_dir/gr00t-hold-h16-mrt6-$(date +%Y%m%d-%H%M%S).jsonl" \
+  --timeout 50</code></pre>
+</main>
+</body>
+</html>

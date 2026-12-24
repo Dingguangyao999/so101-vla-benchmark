@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SO-ARM · π0.5 微调与真机记录</title>
+  <style>
+    body { max-width: 64rem; margin: 3rem auto; padding: 0 1.25rem; font: 1rem/1.65 system-ui, sans-serif; }
+    h1, h2 { line-height: 1.25; }
+    h2 { margin-top: 2.4rem; }
+    pre { padding: 1rem; overflow: auto; border: 1px solid #8886; border-radius: .5rem; background: #8881; }
+    code { overflow-wrap: anywhere; }
+    pre code { overflow-wrap: normal; }
+    dt { font-weight: 650; margin-top: .8rem; }
+    dd { margin-left: 0; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>SO-ARM · π0.5 (PI05) 微调与真机记录</h1>
+  <p>2026-12-02。与 ACT、GR00T N1.5 共用同一批 SO-101 50 条抓放海绵示教数据，<strong>目录和环境完全隔离</strong>。已完成底座校验、两步冒烟验证、<strong>5,000 步全量微调（1 小时 45 分 52 秒，末 10 步平均 Loss 0.0116）</strong>，并通过 <code>005000</code> 最终断点的离线推理与平滑度核验，待真机抓放评估。</p>
+  <p>
+    <a href="/home/ubuntu/dgy/logs/pi05-so101/base-checksum.log">底座校验日志</a> ·
+    <a href="/home/ubuntu/dgy/logs/pi05-so101/dataset-preflight.log">数据预检日志</a> ·
+    <a href="/home/ubuntu/dgy/logs/pi05-so101/smoke-train.log">两步冒烟日志</a> ·
+    <a href="/home/ubuntu/dgy/logs/pi05-so101/smoke-inference-check.log">冒烟离线推理日志</a> ·
+    <a href="/home/ubuntu/dgy/logs/pi05-so101/train.log">正式训练日志</a> ·
+    <a href="/home/ubuntu/dgy/logs/pi05-so101/final-inference-check.log">005000 最终离线核验日志</a> ·
+    <a href="https://huggingface.co/docs/lerobot/pi05">LeRobot π0.5 文档</a>
+  </p>
+
+  <h2>环境、数据与目录隔离</h2>
+  <dl>
+    <dt>独立环境</dt>
+    <dd><code>/home/ubuntu/dgy/cache/pi05-soarm-env</code> · Python 3.12.13 · PyTorch 2.14.1+cu130 · transformers 5.22.2 · PyAV 15.1.0。训练与真机脚本均通过 <code>/home/ubuntu/dgy/cache/pi05-soarm-env/bin/python -u -m ...</code> 调用。</dd>
+    <dt>源码路径</dt>
+    <dd><code>/home/ubuntu/dgy/soarm-lerobot/src/lerobot/policies/pi05</code>（与 ACT 共用同一套 SO-101 驱动及扭矩/回位修复）。</dd>
+    <dt>原始 LeRobot v3.0 数据集</dt>
+    <dd><code>/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013</code> · 50 条、33,947 帧、30 FPS。双相机 <code>observation.images.external</code> / <code>observation.images.wrist</code>（自动补 1 个空相机 <code>empty_cameras=1</code> 对齐底座 3 视角）、6 维状态与 <code>50×6</code> 动作分块，已自带 <code>q01/q99</code> 分位数统计。任务指令：<code>Pick up the object and place it at the target</code>。</dd>
+    <dt>预训练底座与本地分词器</dt>
+    <dd><code>/home/ubuntu/dgy/cache/pretrained/lerobot/pi05_base</code>（版本 <code>22c30e5b34f9e7ab738b1b34fc2fc5ecfe2d28f0</code>，14.47 GB 权重已通过 SHA-256 校验）· PaliGemma 3B 分词器已缓存在本地（离线模式可用）。</dd>
+    <dt>独立输出目录</dt>
+    <dd>冒烟目录：<code>/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_smoke</code>；正式目录：<code>/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50</code>。</dd>
+  </dl>
+
+  <h2>两步冒烟验证结果（已通过）</h2>
+  <ul>
+    <li><strong>配置与显存</strong>：全参数 4.14B（<code>4,143,404,816</code> 可训练参数）<code>bfloat16</code> 微调，<code>batch_size=4</code>，开启 <code>gradient_checkpointing=true</code>、<code>freeze_vision_encoder=false</code>、<code>train_expert_only=false</code>。RTX 4090 D 实测峰值显存 <code>41,490 MiB / 49,140 MiB</code>（PyTorch 报告 <code>36.97 GB</code>），未触发 OOM。</li>
+    <li><strong>权重加载与步速</strong>：日志确认 <code>Remapped 812 state dict keys</code> 与 <code>All keys loaded successfully!</code>。第 1 步 Loss <code>0.166</code>（含数据加载热身 <code>5.03 s</code>），第 2 步 Loss <code>0.069</code>（<code>1.26 s/step</code>）。</li>
+    <li><strong>硬盘占用</strong>：单个完整断点（含优化器状态）总目录约 <code>23 GiB</code>，其中 <code>pretrained_model/</code> 为 <code>8.8 GiB</code>。</li>
+    <li><strong>断点重载离线推理</strong>：加载 <code>pi05_so101_pick_place_50_smoke/checkpoints/last/pretrained_model</code> 并在离线模式下对第 0、24、49 条示教中间帧推理，均成功加载全部权重并输出有效 <code>50×6</code> 动作块（预热后单块推理延迟 <code>124–126 ms</code>），且预测关节与夹爪值紧贴示教真值。</li>
+  </ul>
+
+  <h2>正式 5,000 步全量微调结果（已完成）</h2>
+  <ul>
+    <li><strong>训练时长与收敛</strong>：总用时 <code>1 小时 45 分 52 秒</code>（稳态约 <code>1.21–1.27 s/step</code>），共处理 <code>20,000</code> 条 50 步动作窗口样本。Loss 从第 20 步的 <code>0.1050</code> 持续下降至第 100 步 <code>0.0410</code>、第 500 步 <code>0.0250</code>、第 2,500 步 <code>0.0160</code>、第 4,000 步 <code>0.0120</code>、第 4,980 步 <code>0.0100</code>、第 5,000 步 <code>0.0140</code>；末 10 次记录平均 Loss 为 <code>0.0116</code>，全程均值 <code>0.0193</code>。<a href="/home/ubuntu/dgy/logs/pi05-so101/train.log">正式训练日志</a></li>
+    <li><strong>已保存断点与磁盘占用</strong>：保存了 <code>checkpoints/002500</code> 与 <code>checkpoints/005000</code>（<code>checkpoints/last -&gt; 005000</code>），最终 <code>pretrained_model/</code> 大小 <code>8.8 GiB</code>，整个正式输出目录占 <code>46 GiB</code>（根分区剩余 <code>257 GiB</code>）。</li>
+    <li><strong>005000 最终断点离线核验（第 0、24、49 条中间帧）</strong>：重新离线加载全部权重（<code>All keys loaded successfully!</code>），所有输出均有限有效。<a href="/home/ubuntu/dgy/logs/pi05-so101/final-inference-check.log">最终离线核验日志</a>
+      <ul>
+        <li><strong>预热后单块推理延迟中位数</strong>：<code>117.5 ms</code>（一次预测未来 50 步 × 6 维动作）。</li>
+        <li><strong>未来 50 步轨迹误差（MAE vs 示教真值）</strong>：五关节平均仅 <code>1.87°</code>（第 0/24/49 条分别为 <code>2.24° / 1.36° / 2.00°</code>），夹爪平均仅 <code>0.92</code> 个百分点（<code>1.39% / 0.52% / 0.84%</code>）。</li>
+        <li><strong>块内相邻步平滑度（最大关节跳变）</strong>：中位数 <code>0.51°</code>、P95 <code>1.04°</code>、最大 <code>1.89°</code>（紧贴示教中位 <code>0.35°</code>，明显平滑于 GR00T 的 <code>3.60°</code>），无需额外强滤波即可直接上真机验证。</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2>正式 5,000 步微调命令（已执行）</h2>
+  <p>正式训练在 RTX 4090 D 上使用 <code>batch_size=4</code>、<code>steps=5000</code>（累计 20,000 条样本窗口，与 GR00T N1.5 的样本预算相当），按实测 <code>~1.26 s/step</code> 预计总用时约 <strong>105 分钟</strong>。设置 <code>--save_freq=2500</code> 保存 <code>002500</code> 与最终 <code>005000</code> 两份断点（约占 <code>46 GiB</code> 磁盘），余弦学习率调度自动按 5,000 步等比缩放（预热约 167 步、衰减 5,000 步）。注意：<code>lerobot_train</code> 要求 <code>--output_dir</code> 事先不存在，勿提前 <code>mkdir</code>。</p>
+  <pre><code>cd /home/ubuntu/dgy/soarm-lerobot
+mkdir -p /home/ubuntu/dgy/logs/pi05-so101
+
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
+/home/ubuntu/dgy/cache/pi05-soarm-env/bin/python -u -m lerobot.scripts.lerobot_train \
+  --dataset.repo_id=dgy/soarm_pick_place_20261201_155013 \
+  --dataset.root=/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013 \
+  --dataset.video_backend=pyav \
+  --policy.type=pi05 \
+  --policy.pretrained_path=/home/ubuntu/dgy/cache/pretrained/lerobot/pi05_base \
+  --policy.dtype=bfloat16 \
+  --policy.device=cuda \
+  --policy.empty_cameras=1 \
+  --policy.gradient_checkpointing=true \
+  --policy.compile_model=false \
+  --policy.freeze_vision_encoder=false \
+  --policy.train_expert_only=false \
+  --policy.push_to_hub=false \
+  --output_dir=/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50 \
+  --job_name=pi05_so101_pick_place_50 \
+  --steps=5000 \
+  --batch_size=4 \
+  --num_workers=4 \
+  --log_freq=20 \
+  --save_checkpoint=true \
+  --save_freq=2500 \
+  --env_eval_freq=0 \
+  --trackio.enable=false \
+  --seed=1000 2>&1 | tee /home/ubuntu/dgy/logs/pi05-so101/train.log</code></pre>
+  <p>若 5,000 步后需要继续断点续训（例如加训至 10,000 步），可将 <code>--config_path</code> 指向最后断点的 <code>train_config.json</code> 并加 <code>--resume=true --steps=10000</code>。</p>
+
+  <h2>真机参数扫描实测对比（SO-101 · 3 轮自动化测试）</h2>
+  <p>在保持 <code>--robot.max_relative_target=6</code>、<code>--interpolation_multiplier=2</code>、<code>--duration=35</code>、<code>--return_to_initial_position=true</code> 与 <code>--robot.disable_torque_on_disconnect=false</code> 的统一安全基线下，对 <code>005000</code> 断点顺序实测了 3 组推理参数（总实时日志 <code>/home/ubuntu/dgy/logs/pi05-so101/trials/sweep-live.log</code>）：</p>
+  <table border="1" cellspacing="0" cellpadding="6" style="border-collapse: collapse; width: 100%; font-size: 13px;">
+    <thead>
+      <tr>
+        <th>轮次 / 日志</th>
+        <th>核心参数</th>
+        <th>实际频率 &amp; 超预算</th>
+        <th>推理延迟</th>
+        <th>限幅次数（运行 / 回位 / 总计）</th>
+        <th>回位 &amp; 舵机状态</th>
+        <th>桌面视觉结果</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>Trial 1</b><br><code>t1_rtc_h15_q20_i2_d10.log</code></td>
+        <td><code>rtc</code> (<code>guided</code>, <code>horizon=15</code>, <code>weight=10.0</code>, <code>EXP</code>, <code>queue=20</code>, <code>n_action_steps=50</code>, <code>denoise=10</code>)</td>
+        <td><code>29.94 Hz</code> 策略 / <code>59.88 Hz</code> 指令<br><code>0/1047 (0.0%)</code> · <code>starved 0</code></td>
+        <td>turnaround <code>219.3–247.2 ms</code>（首块最慢 <code>490.5 ms</code>，稳态最慢 <code>252.3–302.2 ms</code>），GPU <code>12.71–12.76/47.4 GiB</code></td>
+        <td>运行 <code>24</code> / 回位 <code>132</code> / 总计 <code>156</code>（<code>shoulder_lift</code> 150 次记录、<code>elbow_flex</code> 5、<code>gripper</code> 8）</td>
+        <td>退出码 <code>0</code>，<code>SO-ARM reached its initial arm and gripper positions.</code><br>全 6 轴 <code>torque=1</code>，温度 <code>31–36°C</code></td>
+        <td>盒子仍空；第 11s 附近触碰并顺时针旋转海绵约 57°，海绵仍直立于左侧抓取区</td>
+      </tr>
+      <tr>
+        <td><b>Trial 2（当前最平顺）</b><br><code>t2_rtc_h10_q25_i2_d5.log</code></td>
+        <td><code>rtc</code> (<code>guided</code>, <code>horizon=10</code>, <code>weight=10.0</code>, <code>EXP</code>, <code>queue=25</code>, <code>n_action_steps=50</code>, <code>denoise=5</code>)</td>
+        <td><code>29.94 Hz</code> 策略 / <code>59.88 Hz</code> 指令<br><code>0/1047 (0.0%)</code> · <code>starved 0</code></td>
+        <td>turnaround <code>136.9–152.6 ms</code>（首块最慢 <code>447.1 ms</code>，稳态最慢 <code>151.9–171.6 ms</code>），GPU <code>12.87–12.91/47.4 GiB</code></td>
+        <td>运行 <code>2</code> / 回位 <code>111</code> / 总计 <code>113</code>（<code>elbow_flex</code> 2、<code>shoulder_lift</code> 111；抓取操作段 <code>0</code> 限幅）</td>
+        <td>退出码 <code>0</code>，<code>SO-ARM reached its initial arm and gripper positions.</code><br>全 6 轴 <code>torque=1</code>，温度 <code>32–36°C</code></td>
+        <td>盒子仍空；海绵被转回接近竖直方向并仍直立于左侧抓取区</td>
+      </tr>
+      <tr>
+        <td><b>Trial 3</b><br><code>t3_sync_n45_i2_d10.log</code></td>
+        <td><code>sync</code> (<code>n_action_steps=45</code>, <code>denoise=10</code>, <code>interp=2</code>)</td>
+        <td><code>27.38 Hz</code> 策略 / <code>54.76 Hz</code> 指令<br><code>21/957 (2.2%)</code> · <code>starved 0</code></td>
+        <td>infer <code>143.0–167.6 ms</code>（首块最慢 <code>331.1 ms</code>，稳态最慢 <code>147.7–192.7 ms</code>），GPU <code>12.08–12.10/47.4 GiB</code></td>
+        <td>运行 <code>172</code> / 回位 <code>260</code> / 总计 <code>432</code>（<code>shoulder_lift</code> 305、<code>elbow_flex</code> 147）</td>
+        <td>退出码 <code>0</code>，<code>SO-ARM reached its initial arm and gripper positions.</code><br>全 6 轴 <code>torque=1</code>，温度 <code>32–36°C</code></td>
+        <td>盒子仍空；海绵向左侧轻微偏移并仍直立于左侧抓取区</td>
+      </tr>
+    </tbody>
+  </table>
+  <p><b>阶段结论</b>：三轮对比中，<b>Trial 2（<code>rtc guided</code> + <code>horizon=10</code> + <code>queue=25</code> + <code>denoise=5</code>）</b>控制最稳定、延迟最低且抓取过程无安全限幅截断，全程维持满帧 <code>29.94/59.88 Hz</code>；三轮 35 秒测试均安全回位且保持扭矩，但均尚未将海绵放入右侧纸盒（海绵均仍直立于左抓取区），待后续进一步调参或继续训练优化抓取闭环。</p>
+  <p><b>补充复测（11:16 同台三模型对比 · Trial A）</b>：摆正海绵后再次用该最优配置实测 35 秒（日志 <code>/home/ubuntu/dgy/logs/three-model-benchmark/pi05/bench_pi05_rtc_h10_q25_i2_d5.log</code>），全程维持 <code>29.94/59.88 Hz</code>、<code>0/1047 (0.0%)</code> 超预算、<code>starved 0</code>、往返延迟 <code>136.3–150.4 ms</code>，主动产生 23 次夹爪动作并将海绵推至训练中位 <code>(203.5, 135.1)</code>，但海绵仍在桌面直立未入盒。完整三模型参数对照见 <a href="../three-model-benchmark/three-model-param-comparison.html">three-model-param-comparison.html</a>。</p>
+
+  <h2>训练完成后的真机推理命令（当前已验证最稳顺参数 · Trial 2）</h2>
+  <p>采用实测最稳顺的 <code>RTC guided</code> 异步重叠配置（<code>execution_horizon=10</code>、<code>queue_threshold=25</code>、<code>num_inference_steps=5</code>、<code>n_action_steps=50</code>、<code>interpolation_multiplier=2</code> 与 <code>max_relative_target=6</code>）。沿用 SO-101 串口、双相机和 <code>--return_to_initial_position=true</code> 安全回位设置，将 <code>/home/ubuntu/miniconda3/envs/soarm/bin</code> 置于 <code>PATH</code> 最前以匹配 <code>rerun-cli 0.33.1</code>，并设置 <code>--robot.disable_torque_on_disconnect=false</code> 使退出断开串口时仍保持舵机扭矩不失矩下落；手动运行默认开启 <code>--interactive=true</code> 以便键盘控制。</p>
+  <pre><code>cd /home/ubuntu/dgy/soarm-lerobot
+
+PATH="/home/ubuntu/miniconda3/envs/soarm/bin:$PATH" \
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
+/home/ubuntu/dgy/cache/pi05-soarm-env/bin/python -u -m lerobot.scripts.lerobot_rollout \
+  --strategy.type=base \
+  --inference.type=rtc \
+  --inference.rtc.mode=guided \
+  --inference.rtc.execution_horizon=10 \
+  --inference.rtc.max_guidance_weight=10.0 \
+  --inference.rtc.prefix_attention_schedule=EXP \
+  --inference.queue_threshold=25 \
+  --policy.path=/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50/checkpoints/last/pretrained_model \
+  --policy.n_action_steps=50 \
+  --policy.num_inference_steps=5 \
+  --interpolation_multiplier=2 \
+  --device=cuda \
+  --robot.type=so101_follower \
+  --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00 \
+  --robot.id=soarm_follower-dgy \
+  --robot.hold_position_on_connect=true \
+  --robot.disable_torque_on_disconnect=false \
+  --robot.max_relative_target=6 \
+  --robot.cameras='{
+    external: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG},
+    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG}
+  }' \
+  --task="Pick up the object and place it at the target" \
+  --fps=30 \
+  --duration=35 \
+  --interactive=true \
+  --return_to_initial_position=true \
+  --display_data=true \
+  --display_mode=rerun \
+  --display_port=9877 \
+  --play_sounds=false</code></pre>
+</main>
+</body>
+</html>

@@ -1,0 +1,589 @@
+diff --git a/src/lerobot/robots/so_follower/config_so_follower.py b/src/lerobot/robots/so_follower/config_so_follower.py
+index af4dda78..2fb26463 100644
+--- a/src/lerobot/robots/so_follower/config_so_follower.py
++++ b/src/lerobot/robots/so_follower/config_so_follower.py
+@@ -29,6 +29,8 @@ class SOFollowerConfig:
+     port: str
+ 
+     disable_torque_on_disconnect: bool = True
++    # Start by holding the measured position when an operator must explicitly enable following.
++    hold_position_on_connect: bool = False
+ 
+     # `max_relative_target` limits the magnitude of the relative positional target vector for safety purposes.
+     # Set this to a positive scalar to have the same value for all motors, or a dictionary that maps motor
+diff --git a/src/lerobot/robots/so_follower/so_follower.py b/src/lerobot/robots/so_follower/so_follower.py
+index be78bc96..52ed4ba4 100644
+--- a/src/lerobot/robots/so_follower/so_follower.py
++++ b/src/lerobot/robots/so_follower/so_follower.py
+@@ -143,18 +143,31 @@ class SOFollower(Robot):
+         print("Calibration saved to", self.calibration_fpath)
+ 
+     def configure(self) -> None:
+-        with self.bus.torque_disabled():
+-            self.bus.configure_motors()
+-            for motor in self.bus.motors:
+-                self.bus.set_operating_mode("position", motor)
+-                self.bus.write("P_Coefficient", motor, self.config.position_p_coefficient)
+-                self.bus.write("I_Coefficient", motor, self.config.position_i_coefficient)
+-                self.bus.write("D_Coefficient", motor, self.config.position_d_coefficient)
+-
+-                if motor == "gripper":
+-                    self.bus.write("Max_Torque_Limit", motor, 500)  # 50% of max torque to avoid burnout
+-                    self.bus.write("Protection_Current", motor, 250)  # 50% of max current to avoid burnout
+-                    self.bus.write("Overload_Torque", motor, 25)  # 25% torque when overloaded
++        if not self.config.hold_position_on_connect:
++            with self.bus.torque_disabled():
++                self._configure_position_mode()
++            return
++
++        self.bus.disable_torque(num_retry=2)
++        self._configure_position_mode()
++        measured = self.bus.sync_read(
++            "Present_Position", normalize=False, num_retry=self.config.num_read_retries
++        )
++        self.bus.sync_write("Goal_Position", measured, normalize=False)
++        self.bus.enable_torque(num_retry=2)
++
++    def _configure_position_mode(self) -> None:
++        self.bus.configure_motors()
++        for motor in self.bus.motors:
++            self.bus.set_operating_mode("position", motor)
++            self.bus.write("P_Coefficient", motor, self.config.position_p_coefficient)
++            self.bus.write("I_Coefficient", motor, self.config.position_i_coefficient)
++            self.bus.write("D_Coefficient", motor, self.config.position_d_coefficient)
++
++            if motor == "gripper":
++                self.bus.write("Max_Torque_Limit", motor, 500)  # 50% of max torque to avoid burnout
++                self.bus.write("Protection_Current", motor, 250)  # 50% of max current to avoid burnout
++                self.bus.write("Overload_Torque", motor, 25)  # 25% torque when overloaded
+ 
+     def setup_motors(self) -> None:
+         self.bus.setup_motors()
+diff --git a/src/lerobot/rollout/strategies/core.py b/src/lerobot/rollout/strategies/core.py
+index c7b467f6..8d52968f 100644
+--- a/src/lerobot/rollout/strategies/core.py
++++ b/src/lerobot/rollout/strategies/core.py
+@@ -20,6 +20,7 @@ import abc
+ import contextlib
+ import logging
+ import math
++import time
+ from collections.abc import Callable, Iterator
+ from typing import TYPE_CHECKING
+ 
+@@ -29,6 +30,7 @@ from lerobot.datasets.utils import DEFAULT_VIDEO_FILE_SIZE_IN_MB
+ from lerobot.inference import InferenceEngine, commit_action, next_interpolated_action
+ from lerobot.lerobot_types import EnvTransition, PolicyPrediction, RobotObservation
+ from lerobot.processor import create_transition, transition_to_robot_action
++from lerobot.robots.so_follower import SOFollower
+ from lerobot.robots.utils import start_episode
+ from lerobot.teleoperators import Teleoperator
+ from lerobot.utils import OBS_STR
+@@ -338,9 +340,8 @@ class RolloutStrategy(abc.ABC):
+     def return_to_initial_position(hw: HardwareContext, duration_s: float = 3.0, fps: int = 50) -> bool:
+         """Smoothly interpolate the robot back to its initial position.
+ 
+-        Returns ``True`` when the interpolation completed, ``False`` when it failed
+-        partway — the robot is then at an arbitrary pose, so callers must not report
+-        a completed reset on ``False``.
++        SO-ARM also verifies the measured joints and gripper before reporting success.
++        Returns ``False`` if the move fails.
+         """
+         robot = hw.robot_wrapper
+         if robot.hardware_failure is not None:
+@@ -349,7 +350,7 @@ class RolloutStrategy(abc.ABC):
+             )
+             return False
+         target = hw.initial_position
+-        if target is None:
++        if not target:
+             logger.warning("Could not return to initial position: none was captured at connect time")
+             return False
+         try:
+@@ -357,7 +358,13 @@ class RolloutStrategy(abc.ABC):
+             current_pos = {k: float(current_obs[k]) for k in target}
+             if not all(math.isfinite(current_pos[k]) and math.isfinite(target[k]) for k in target):
+                 raise ValueError("Return movement requires finite current and initial positions")
+-            steps = max(int(duration_s * fps), 1)
++            soarm = isinstance(robot.inner, SOFollower)
++            if soarm:
++                # Allow the SO arm and its gripper to follow long moves at the Home rate.
++                travel = max(abs(target[key] - current_pos[key]) for key in target)
++                duration_s = max(duration_s, travel / 35.0)
++            interval_count = math.ceil(duration_s * fps) if soarm else int(duration_s * fps)
++            steps = max(interval_count, 1)
+             for step in range(1, steps + 1):
+                 t = step / steps
+                 interp = {}
+@@ -365,11 +372,44 @@ class RolloutStrategy(abc.ABC):
+                     interp[k] = current_pos[k] * (1 - t) + target[k] * t
+                 robot.send_action(interp)
+                 precise_sleep(1 / fps)
++            if soarm:
++                return RolloutStrategy._verify_soarm_return(robot, target, fps)
+         except Exception as e:
+             logger.warning("Could not return to initial position: %s", e)
+             return False
+         return True
+ 
++    @staticmethod
++    def _verify_soarm_return(robot: ThreadSafeRobot, target: dict[str, float], fps: int) -> bool:
++        deadline = time.monotonic() + 5.0
++        settled_since = None
++        last_sample = None
++        while True:
++            obs = robot.get_observation()
++            pose = {key: float(obs[key]) for key in target}
++            if not all(math.isfinite(value) for value in pose.values()):
++                raise ValueError("Cannot verify the initial position with a non-finite measurement")
++            errors = {key: target[key] - pose[key] for key in target}
++            now = time.monotonic()
++            if all(abs(error) <= (2.0 if key == "gripper.pos" else 1.0) for key, error in errors.items()):
++                if settled_since is None or last_sample is None or now - last_sample > 0.15:
++                    settled_since = now
++                elif now - settled_since >= 0.25:
++                    logger.info("SO-ARM reached its initial arm and gripper positions.")
++                    return True
++            else:
++                settled_since = None
++            if now >= deadline:
++                robot.send_action(pose)
++                remaining = ", ".join(f"{key}={abs(error):.1f}" for key, error in errors.items())
++                logger.warning("SO-ARM return timed out. Remaining position errors: %s", remaining)
++                return False
++
++            # Give lagging servos a bounded command based on the latest measurement.
++            robot.send_action({key: value + max(-5.0, min(5.0, errors[key])) for key, value in pose.items()})
++            last_sample = now
++            precise_sleep(1 / fps)
++
+     @staticmethod
+     def _log_telemetry(
+         obs_processed: dict | None,
+diff --git a/src/lerobot/scripts/lerobot_record.py b/src/lerobot/scripts/lerobot_record.py
+index 69ed900b..4cb53a4b 100644
+--- a/src/lerobot/scripts/lerobot_record.py
++++ b/src/lerobot/scripts/lerobot_record.py
+@@ -91,6 +91,7 @@ lerobot-record \\
+ 
+ import logging
+ import time
++from contextlib import ExitStack
+ from dataclasses import asdict, dataclass
+ from pprint import pformat
+ 
+@@ -136,6 +137,7 @@ from lerobot.robots import (  # noqa: F401
+     yam_follower,
+ )
+ from lerobot.robots.utils import check_control_rate, episode_ended, start_episode
++from lerobot.scripts.soarm_manual_record import ManualSOArmRecording, disconnect_follower
+ from lerobot.teleoperators import (  # noqa: F401
+     Teleoperator,
+     TeleoperatorConfig,
+@@ -184,22 +186,41 @@ class RecordConfig:
+     # For "rerun": IP of a remote server to send to. For "foxglove": interface to bind the WebSocket
+     # server to (127.0.0.1 for local only, 0.0.0.0 for all interfaces).
+     display_ip: str | None = None
+-    # For "rerun": port of the remote server. For "foxglove": port to bind the WebSocket server to.
++    # For "rerun": remote port if an IP is set, or a dedicated local viewer port otherwise.
++    # For "foxglove": port to bind the WebSocket server to.
+     display_port: int | None = None
+     # Whether to display compressed (JPEG) images instead of raw frames
+     display_compressed_images: bool = False
++    # Limit viewer updates independently of the camera/control/dataset rate.
++    display_fps: int | None = None
+     # Use vocal synthesis to read events.
+     play_sounds: bool = True
+     # Resume recording on an existing dataset.
+     resume: bool = False
++    # Use the SO-ARM terminal keys for all episode boundaries and for Home.
++    manual_episode_control: bool = False
+ 
+     def __post_init__(self):
++        if self.display_fps is not None and self.display_fps <= 0:
++            raise ValueError("display_fps must be positive when set.")
+         if self.teleop is None:
+             raise ValueError(
+                 "A teleoperator is required for recording. "
+                 "Use --teleop.type=... to specify one. "
+                 "For policy-based deployment, use lerobot-rollout instead."
+             )
++        if self.manual_episode_control:
++            if not isinstance(self.robot, so_follower.SO101FollowerConfig) or not isinstance(
++                self.teleop, so_leader.SO101LeaderConfig
++            ):
++                raise ValueError("Manual episode control requires an SO-ARM follower and leader.")
++            if not self.robot.use_degrees or not self.teleop.use_degrees:
++                raise ValueError("SO-ARM manual Home requires use_degrees=true on both arms.")
++            if self.dataset.num_episodes < 0:
++                raise ValueError("Use num_episodes=0 for unlimited manual episodes, or a positive limit.")
++            self.robot.hold_position_on_connect = True
++            if self.robot.max_relative_target is None:
++                self.robot.max_relative_target = 5.0
+ 
+ 
+ """ --------------- record_loop() data flow --------------------------
+@@ -249,7 +270,9 @@ def record_loop(
+     display_data: bool = False,
+     display_mode: str = "rerun",
+     display_compressed_images: bool = False,
++    display_fps: int | None = None,
+     timer: CycleTimer | None = None,
++    manual: ManualSOArmRecording | None = None,
+ ) -> None:
+     """Drive the robot from the teleoperator at *fps*, optionally recording each frame.
+ 
+@@ -298,6 +321,7 @@ def record_loop(
+     no_action_count = 0
+     timestamp = 0.0
+     start_episode_t = time.perf_counter()
++    last_display_t = float("-inf")
+     while timestamp < control_time_s:
+         # Checked before `tick()`: this iteration is not a control tick, so it should not
+         # be timed as one.
+@@ -315,7 +339,7 @@ def record_loop(
+             # Applies a pipeline to the raw robot observation, default is IdentityProcessor
+             obs_processed = robot_observation_processor(obs)
+ 
+-            if dataset is not None:
++            if dataset is not None and manual is None:
+                 observation_frame = build_dataset_frame(dataset.features, obs_processed, prefix=OBS_STR)
+ 
+         with timer.section("teleop"):
+@@ -358,27 +382,48 @@ def record_loop(
+             timestamp = time.perf_counter() - start_episode_t
+             continue
+ 
++        if manual is not None:
++            was_recording = manual.recording
++            robot_action_to_send = manual.action(obs, robot_action_to_send)
++            if robot_action_to_send is None:
++                break
++            if was_recording and not manual.recording:
++                timer.restart()
++            if manual.waiting_home_sample:
++                # Do not send the pre-save leader target after a potentially slow encode.
++                timer.wait()
++                timestamp = time.perf_counter() - start_episode_t
++                continue
++
+         with timer.section("send"):
+             # Send action to robot
+             # Action can eventually be clipped using `max_relative_target`,
+             # so action actually sent is saved in the dataset. action = postprocessor.process(action)
+             # TODO(steven, pepijn, adil): we should use a pipeline step to clip the action, so the sent action is the action that we input to the robot.
+             _sent_action = robot.send_action(robot_action_to_send)
++            if manual is not None:
++                action_values = _sent_action
+ 
+         # Write to dataset
+-        if dataset is not None:
++        if dataset is not None and (manual is None or manual.recording):
+             with timer.section("record"):
++                if manual is not None:
++                    observation_frame = build_dataset_frame(dataset.features, obs_processed, prefix=OBS_STR)
+                 action_frame = build_dataset_frame(dataset.features, action_values, prefix=ACTION)
+                 frame = {**observation_frame, **action_frame, "task": single_task}
+                 dataset.add_frame(frame)
+ 
+-        if display_data:
++        if display_data and (display_fps is None or time.perf_counter() - last_display_t >= 1 / display_fps):
++            last_display_t = time.perf_counter()
+             with timer.section("telemetry"):
+                 log_visualization_data(
+                     display_mode,
+                     observation=obs_processed,
+                     action=action_values,
+                     compress_images=display_compressed_images,
++                    control_status=manual.viewer_status()
++                    if manual is not None and display_mode == "rerun"
++                    else None,
+                 )
+ 
+         # End the recorded episode when the sim robot's episode ends (success, failure or step limit).
+@@ -401,7 +446,11 @@ def record(
+     logging.info(pformat(asdict(cfg)))
+     if cfg.display_data:
+         init_visualization(
+-            cfg.display_mode, session_name="recording", ip=cfg.display_ip, port=cfg.display_port
++            cfg.display_mode,
++            session_name="recording",
++            ip=cfg.display_ip,
++            port=cfg.display_port,
++            follow_latest=cfg.manual_episode_control,
+         )
+     display_compressed_images = (
+         True
+@@ -492,6 +541,43 @@ def record(
+                 encoder_queue_maxsize=cfg.dataset.encoder_queue_maxsize,
+             )
+ 
++        if cfg.manual_episode_control:
++            assert isinstance(robot, so_follower.SOFollower) and isinstance(teleop, so_leader.SOLeader)
++            if not robot.calibration or not teleop.calibration:
++                raise RuntimeError("Calibrate both SO-ARM devices with these IDs before manual recording.")
++            logging.info("Recording dataset directory: %s", dataset.root)
++            manual = ManualSOArmRecording(dataset, tuple(robot.action_features), cfg.dataset.num_episodes)
++            # The inner stack releases both arms before video encoding or UI shutdown,
++            # including when a camera failed during a partial robot.connect().
++            with VideoEncodingManager(dataset), ExitStack() as devices:
++                manual_listener = manual.start_keyboard()
++                devices.callback(manual_listener.stop)
++                devices.callback(lambda: teleop.disconnect() if teleop.is_connected else None)
++                devices.callback(disconnect_follower, robot)
++                teleop.connect(calibrate=False)
++                robot.connect(calibrate=False)
++                if not robot.is_calibrated or not teleop.is_calibrated:
++                    raise RuntimeError("The arms do not match their saved calibrations. Recalibrate first.")
++                record_loop(
++                    robot=robot,
++                    events={"exit_early": False},
++                    fps=cfg.dataset.fps,
++                    teleop_action_processor=teleop_action_processor,
++                    robot_action_processor=robot_action_processor,
++                    robot_observation_processor=robot_observation_processor,
++                    teleop=teleop,
++                    dataset=dataset,
++                    control_time_s=float("inf"),
++                    single_task=cfg.dataset.single_task,
++                    display_data=cfg.display_data,
++                    display_mode=cfg.display_mode,
++                    display_compressed_images=display_compressed_images,
++                    display_fps=cfg.display_fps,
++                    timer=timer,
++                    manual=manual,
++                )
++            return dataset
++
+         # Connect the teleoperator before the robot so the robot isn't left idle (and possibly
+         # tripping a firmware watchdog) during teleop init. Matches lerobot_teleoperate.py.
+         if teleop is not None:
+@@ -525,6 +611,7 @@ def record(
+                     display_data=cfg.display_data,
+                     display_mode=cfg.display_mode,
+                     display_compressed_images=display_compressed_images,
++                    display_fps=cfg.display_fps,
+                     timer=timer,
+                 )
+ 
+@@ -548,6 +635,7 @@ def record(
+                         display_data=cfg.display_data,
+                         display_mode=cfg.display_mode,
+                         display_compressed_images=display_compressed_images,
++                        display_fps=cfg.display_fps,
+                     )
+ 
+                 if events["rerecord_episode"]:
+@@ -578,13 +666,14 @@ def record(
+         if dataset:
+             dataset.finalize()
+ 
+-        if robot.is_connected:
+-            robot.disconnect()
+-        if teleop and teleop.is_connected:
+-            teleop.disconnect()
++        if not cfg.manual_episode_control:
++            if robot.is_connected:
++                robot.disconnect()
++            if teleop and teleop.is_connected:
++                teleop.disconnect()
+ 
+-        if listener is not None:
+-            listener.stop()
++            if listener is not None:
++                listener.stop()
+ 
+         if cfg.display_data:
+             shutdown_visualization(cfg.display_mode)
+diff --git a/src/lerobot/utils/keyboard_input.py b/src/lerobot/utils/keyboard_input.py
+index b53ab8ff..418691d8 100644
+--- a/src/lerobot/utils/keyboard_input.py
++++ b/src/lerobot/utils/keyboard_input.py
+@@ -203,8 +203,9 @@ class TerminalKeyListener:
+     file stays importable on Windows (where ``pynput`` is used instead).
+     """
+ 
+-    def __init__(self, on_key: Callable[[str], None]) -> None:
++    def __init__(self, on_key: Callable[[str], None], *, suspend_as_escape: bool = False) -> None:
+         self._on_key = on_key
++        self._suspend_as_escape = suspend_as_escape
+         self._running = False
+         self._thread: threading.Thread | None = None
+         self._fd: int | None = None
+@@ -227,6 +228,8 @@ class TerminalKeyListener:
+ 
+     def _parse(self, ch: str) -> str | None:
+         """Decode one (possibly multi-byte) key starting at ``ch`` into a key name."""
++        if self._suspend_as_escape and ch == "\x1a":
++            return "esc"
+         if ch == "\x1b":
+             # Possible CSI / SS3 escape sequence (arrow keys) or a bare ESC. Use
+             # short follow-up reads so a lone ESC is not mistaken for a sequence.
+@@ -283,6 +286,9 @@ class TerminalKeyListener:
+         # version-specific behavior of tty.setcbreak.)
+         new_attrs = termios.tcgetattr(self._fd)
+         new_attrs[3] &= ~termios.ECHO  # index 3 == lflags
++        if self._suspend_as_escape:
++            # Keep Ctrl+C enabled, but deliver Ctrl+Z as a key instead of a job-control signal.
++            new_attrs[6][termios.VSUSP] = bytes([os.fpathconf(self._fd, "PC_VDISABLE")])
+         termios.tcsetattr(self._fd, termios.TCSADRAIN, new_attrs)
+         # Safety net: restore the terminal even if stop() is never reached (crash).
+         atexit.register(self.stop)
+diff --git a/src/lerobot/utils/rerun_visualization.py b/src/lerobot/utils/rerun_visualization.py
+index 5704ef8c..9e44e7e0 100644
+--- a/src/lerobot/utils/rerun_visualization.py
++++ b/src/lerobot/utils/rerun_visualization.py
+@@ -36,6 +36,7 @@ logger = logging.getLogger(__name__)
+ # (height, width) of each image entity logged so far, so policy overlays given in image
+ # fractions can be scaled to pixels.
+ _IMAGE_SIZES: dict[str, tuple[int, int]] = {}
++_CONTROL_STATUS_PATH = "recording.controls"
+ 
+ 
+ def _is_scalar(x):
+@@ -45,7 +46,11 @@ def _is_scalar(x):
+ 
+ 
+ def init_rerun(
+-    session_name: str = "lerobot_control_loop", ip: str | None = None, port: int | None = None
++    session_name: str = "lerobot_control_loop",
++    ip: str | None = None,
++    port: int | None = None,
++    *,
++    follow_latest: bool = False,
+ ) -> None:
+     """
+     Initializes the Rerun SDK for visualizing the control loop.
+@@ -53,7 +58,8 @@ def init_rerun(
+     Args:
+         session_name: Name of the Rerun session.
+         ip: Optional IP for connecting to a Rerun server.
+-        port: Optional port for connecting to a Rerun server.
++        port: Optional Rerun port. With no IP, start a session-owned local viewer on this port.
++        follow_latest: Start the viewer at the most recent frame.
+     """
+ 
+     require_package("rerun-sdk", extra="viz", import_name="rerun")
+@@ -62,6 +68,8 @@ def init_rerun(
+     # Reset the blueprint cache for the new session.
+     log_rerun_data.blueprint = None  # type: ignore[attr-defined]
+     log_rerun_data.blueprint_paths = None  # type: ignore[attr-defined]
++    log_rerun_data.follow_latest = follow_latest  # type: ignore[attr-defined]
++    log_rerun_data.control_status = None  # type: ignore[attr-defined]
+     _IMAGE_SIZES.clear()
+ 
+     batch_size = os.getenv("RERUN_FLUSH_NUM_BYTES", "8000")
+@@ -70,6 +78,8 @@ def init_rerun(
+     memory_limit = os.getenv("LEROBOT_RERUN_MEMORY_LIMIT", "10%")
+     if ip and port:
+         rr.connect_grpc(url=f"rerun+http://{ip}:{port}/proxy")
++    elif port is not None:
++        rr.spawn(port=port, memory_limit=memory_limit, detach_process=False)
+     else:
+         rr.spawn(memory_limit=memory_limit)
+ 
+@@ -104,9 +114,23 @@ def _build_blueprint(
+         views.append(rrb.TimeSeriesView(name="observation", contents=sorted(observation_paths)))
+     if action_paths:
+         views.append(rrb.TimeSeriesView(name="action", contents=sorted(action_paths)))
+-    views += [rrb.TextDocumentView(origin=path, name=path) for path in sorted(text_paths)]
+-
+-    return rrb.Blueprint(rrb.Grid(*views))
++    views += [
++        rrb.TextDocumentView(origin=path, name=path) for path in sorted(text_paths - {_CONTROL_STATUS_PATH})
++    ]
++
++    grid = rrb.Grid(*views)
++    layout = (
++        rrb.Vertical(
++            grid,
++            rrb.TextDocumentView(origin=_CONTROL_STATUS_PATH, name="Capture controls"),
++            row_shares=[4, 1],
++        )
++        if _CONTROL_STATUS_PATH in text_paths
++        else grid
++    )
++    if getattr(log_rerun_data, "follow_latest", False):
++        return rrb.Blueprint(layout, rrb.TimePanel(timeline="log_time", play_state="following"))
++    return rrb.Blueprint(layout)
+ 
+ 
+ def _ensure_blueprint(
+@@ -225,6 +249,7 @@ def log_rerun_data(
+     action: RobotAction | None = None,
+     compress_images: bool = False,
+     prediction: PolicyPrediction | None = None,
++    control_status: str | None = None,
+ ) -> None:
+     """
+     Logs observation, action and policy-prediction data to Rerun for real-time visualization.
+@@ -250,6 +275,7 @@ def log_rerun_data(
+         prediction: An optional `PolicyPrediction`, of which the first environment is logged, named
+             after what it predicts: a predicted ``observation.images.top`` as ``prediction.images.top``,
+             language as ``prediction.<style>`` in text panels, and boxes over the camera they are on.
++        control_status: Optional Markdown text describing the live controls and their current state.
+     """
+ 
+     require_package("rerun-sdk", extra="viz", import_name="rerun")
+@@ -293,4 +319,14 @@ def log_rerun_data(
+     if prediction:
+         _log_prediction(rr, prediction, observation_paths, image_paths, text_paths, compress_images)
+ 
++    if control_status is not None:
++        text_paths.add(_CONTROL_STATUS_PATH)
++        if control_status != getattr(log_rerun_data, "control_status", None):
++            rr.log(
++                _CONTROL_STATUS_PATH,
++                rr.TextDocument(control_status, media_type=rr.MediaType.MARKDOWN),
++                static=True,
++            )
++            log_rerun_data.control_status = control_status  # type: ignore[attr-defined]
++
+     _ensure_blueprint(observation_paths, action_paths, image_paths, text_paths)
+diff --git a/src/lerobot/utils/visualization_utils.py b/src/lerobot/utils/visualization_utils.py
+index 69b7dc6f..60c8181f 100644
+--- a/src/lerobot/utils/visualization_utils.py
++++ b/src/lerobot/utils/visualization_utils.py
+@@ -36,16 +36,18 @@ def init_visualization(
+     session_name: str = "lerobot_control_loop",
+     ip: str | None = None,
+     port: int | None = None,
++    follow_latest: bool = False,
+ ) -> None:
+     """Initializes the visualization backend selected by ``display_mode``.
+ 
+-    For ``"rerun"``, ``ip``/``port`` point at an optional remote Rerun server. For ``"foxglove"``,
++    For ``"rerun"``, ``ip``/``port`` point at an optional remote Rerun server. A port without an IP
++    starts a session-owned local Rerun viewer. For ``"foxglove"``,
+     ``ip`` is the interface to bind the WebSocket server to (``127.0.0.1`` for local only, ``0.0.0.0``
+     for all interfaces) and ``port`` is its port.
+     """
+ 
+     if display_mode == "rerun":
+-        init_rerun(session_name=session_name, ip=ip, port=port)
++        init_rerun(session_name=session_name, ip=ip, port=port, follow_latest=follow_latest)
+     elif display_mode == "foxglove":
+         init_foxglove(host=ip or "127.0.0.1", port=port)
+     else:
+@@ -58,11 +60,13 @@ def log_visualization_data(
+     action: RobotAction | None = None,
+     compress_images: bool = False,
+     policy_step: EnvTransition | None = None,
++    control_status: str | None = None,
+ ) -> None:
+     """Logs observation/action data and the policy's prediction to the backend selected by ``display_mode``.
+ 
+     ``policy_step`` is the transition a policy returned with its action; its prediction (see
+     ``PreTrainedPolicy.select_action``) is shown.
++    ``control_status`` is optional Markdown for the current Rerun controls panel.
+     """
+ 
+     prediction = policy_step.get(TransitionKey.PREDICTION) if policy_step is not None else None
+@@ -73,6 +77,7 @@ def log_visualization_data(
+             action=action,
+             compress_images=compress_images,
+             prediction=prediction,
++            control_status=control_status,
+         )
+     elif display_mode == "foxglove":
+         log_foxglove_data(

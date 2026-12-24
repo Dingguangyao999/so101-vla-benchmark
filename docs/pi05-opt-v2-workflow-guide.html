@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SO-101 · π0.5 治本优化版（Opt-v2）训练与部署记录</title>
+  <style>
+    body { max-width: 72rem; margin: 2.5rem auto; padding: 0 1.25rem; font: 15px/1.65 system-ui, sans-serif; }
+    h1, h2, h3 { line-height: 1.3; }
+    h2 { margin-top: 2.2rem; border-bottom: 1px solid #8884; padding-bottom: .35rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 13.5px; }
+    th, td { border: 1px solid #8886; padding: 7px 9px; text-align: left; vertical-align: top; }
+    th { background: #8882; }
+    pre { padding: 1rem; overflow: auto; border: 1px solid #8886; border-radius: .5rem; background: #8881; font-size: 13px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>SO-101 · π0.5 治本优化版（Opt-v2）训练与部署记录</h1>
+  <p>2026-12-03。针对初版 5,000 步全量微调（<code>pi05_so101_pick_place_50</code>）仅遍历 0.59 epoch、未开图像增强、全量解冻视觉塔以及只能使用推理期引导 RTC 的四个根因短板，在严格独立的新目录（<code>pi05_so101_pick_place_50_opt_v2</code>）完成 <strong>10,000 步、batch_size=8（80,000 样本 ≈ 2.36 epochs）</strong> 优化微调，总耗时 <code>5 小时 49 分 42 秒</code>。ACT、GR00T N1.5 与初版 v1 π0.5 目录均完整保留未改动。</p>
+  <p>
+    <a href="/home/ubuntu/dgy/logs/pi05-so101-opt-v2/smoke-train.log">冒烟训练日志</a> ·
+    <a href="/home/ubuntu/dgy/logs/pi05-so101-opt-v2/smoke-inference-check.log">冒烟重载与 trained-RTC 校验日志</a> ·
+    <a href="/home/ubuntu/dgy/logs/pi05-so101-opt-v2/train.log">正式 10k 训练日志</a> ·
+    <a href="/home/ubuntu/dgy/logs/pi05-so101-opt-v2/final-inference-check.log">离线 A/B 与 RTC 验证日志</a>
+  </p>
+
+  <h2>1. 相对初版（v1）的四项治本改动</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>优化维度</th>
+        <th>v1（<code>pi05_so101_pick_place_50</code>）</th>
+        <th>Opt-v2（<code>pi05_so101_pick_place_50_opt_v2</code>）</th>
+        <th>核心作用</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>1. 冻结视觉塔</b></td>
+        <td><code>freeze_vision_encoder=false</code>（4.14B 全参更新）</td>
+        <td><code>freeze_vision_encoder=true</code>（冻结 SigLIP 视觉编码器，微调 <code>3.73B / 4.14B</code> 参数）</td>
+        <td>防止 50 条示教将预训练视觉能力过度拟合到固定桌面纹理与线缆位置；同时显存大幅下降，<code>batch_size=8</code> 峰值显存比 v1 的 <code>batch_size=4</code> 更低。</td>
+      </tr>
+      <tr>
+        <td><b>2. 保真光度图像增强</b></td>
+        <td><code>image_transforms.enable=false</code></td>
+        <td>开启 5 项光度增强（<code>brightness</code> / <code>contrast</code> / <code>saturation</code> / <code>hue</code> / <code>sharpness</code>，每次最多随机叠加 3 项，刻意剔除 <code>RandomAffine</code>）</td>
+        <td>提升光照、色温与明暗变化鲁棒性，同时严守像素到关节抓取位置的几何对应关系不被空间裁剪/平移错位。</td>
+      </tr>
+      <tr>
+        <td><b>3. 原生 Training-Time RTC</b></td>
+        <td><code>rtc_training_max_delay=0</code>（真机仅支持 <code>guided</code>）</td>
+        <td><code>rtc_training_max_delay=10</code>（训练时注入 0–10 步历史前缀条件）</td>
+        <td>微调后的权重原生支持 <code>--inference.rtc.mode=trained</code> 与推理无梯度加速（<code>torch.inference_mode()</code>），降低异步推块延迟。</td>
+      </tr>
+      <tr>
+        <td><b>4. 4 倍数据遍历 + 完整余弦退火</b></td>
+        <td><code>batch_size=4 × 5,000 = 20,000</code> 样本（<code>0.59</code> epoch）</td>
+        <td><code>batch_size=8 × 10,000 = 80,000</code> 样本（<code>2.36</code> epochs，<code>save_freq=5000</code>），完整预热与余弦退火至 <code>2.5e-06</code></td>
+        <td>完整学习全部 50 条示教超过两轮，使边界位置接近、合爪时机和抬升段收敛更扎实。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. 冒烟验证与正式 10,000 步训练指标</h2>
+  <ul>
+    <li><b>2 步冒烟验证（<code>batch_size=8</code>）</b>：一次通过，峰值 GPU 显存 <code>34,202 / 49,140 MiB</code>（常驻 <code>30.85 GB</code>，相比 v1 <code>batch_size=4</code> 的 <code>41,490 MiB</code> 节省约 <code>7.3 GiB</code>），稳态步速 <code>2.07 s/step</code>；离线重载确认 <code>rtc_training_max_delay=10</code>、<code>freeze_vision_encoder=True</code>、<code>trained_mode_supported=True</code> 并通过 <code>--inference.rtc.mode=trained</code> CLI 解析。</li>
+    <li><b>正式 10,000 步训练（<code>batch_size=8</code>，共 500 条日志）</b>：
+      <ul>
+        <li>总时长：<code>5 小时 49 分 42 秒</code>（稳态 <code>2.01–2.02 s/step</code>），退出码 <code>0</code>；</li>
+        <li>Loss 收敛曲线：第 20 步 <code>0.1300</code>（<code>lr=8.6e-7</code>） → 第 100 步 <code>0.0480</code> → 第 500 步 <code>0.0260</code>（<code>2.5e-5</code>） → 第 2,500 步 <code>0.0140</code>（<code>0.59 epoch</code>） → 第 5,000 步 <code>0.0110</code>（<code>1.18 epoch</code>） → 第 7,500 步 <code>0.0090</code> → 第 10,000 步 <code>0.0090</code>（<code>2.36 epoch</code>，<code>lr=2.5e-6</code>）；</li>
+        <li>全程均值 Loss：<code>0.0123</code>（v1 为 <code>0.0193</code>）；末 10 次均值：<strong><code>0.0080</code></strong>（v1 为 <code>0.0116</code>），最低单次 <code>0.0050</code>；</li>
+        <li>磁盘与断点：<code>/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2</code> 总计 <code>40G</code>，含 <code>checkpoints/005000</code>（<code>20G</code>）与 <code>checkpoints/010000</code>（<code>20G</code>，<code>last -&gt; 010000</code>），根分区剩余 <code>218G</code>。</li>
+      </ul>
+    </li>
+  </ul>
+
+  <h2>3. 正式训练复现命令（已执行）</h2>
+  <pre><code>cd /home/ubuntu/dgy/soarm-lerobot
+mkdir -p /home/ubuntu/dgy/logs/pi05-so101-opt-v2
+
+TFS_JSON='{"brightness": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"brightness": [0.8, 1.2]}}, "contrast": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"contrast": [0.8, 1.2]}}, "saturation": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"saturation": [0.6, 1.4]}}, "hue": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"hue": [-0.04, 0.04]}}, "sharpness": {"weight": 1.0, "type": "SharpnessJitter", "kwargs": {"sharpness": [0.6, 1.4]}}}'
+
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
+/home/ubuntu/dgy/cache/pi05-soarm-env/bin/python -u -m lerobot.scripts.lerobot_train \
+  --dataset.repo_id=dgy/soarm_pick_place_20261201_155013 \
+  --dataset.root=/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013 \
+  --dataset.video_backend=pyav \
+  --dataset.image_transforms.enable=true \
+  --dataset.image_transforms.backend=dataloader \
+  --dataset.image_transforms.max_num_transforms=3 \
+  --dataset.image_transforms.random_order=true \
+  --dataset.image_transforms.tfs="$TFS_JSON" \
+  --policy.type=pi05 \
+  --policy.pretrained_path=/home/ubuntu/dgy/cache/pretrained/lerobot/pi05_base \
+  --policy.dtype=bfloat16 \
+  --policy.device=cuda \
+  --policy.empty_cameras=1 \
+  --policy.gradient_checkpointing=true \
+  --policy.compile_model=false \
+  --policy.freeze_vision_encoder=true \
+  --policy.train_expert_only=false \
+  --policy.rtc_training_max_delay=10 \
+  --policy.push_to_hub=false \
+  --output_dir=/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2 \
+  --job_name=pi05_so101_pick_place_50_opt_v2 \
+  --steps=10000 \
+  --batch_size=8 \
+  --num_workers=4 \
+  --log_freq=20 \
+  --save_checkpoint=true \
+  --save_freq=5000 \
+  --env_eval_freq=0 \
+  --trackio.enable=false \
+  --seed=1000 \
+  &gt;&gt; /home/ubuntu/dgy/logs/pi05-so101-opt-v2/train.log 2&gt;&amp;1</code></pre>
+
+  <h2>4. 离线 A/B 评测与 RTC 模式对比（Opt-v2 vs 初版 v1）</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>模型断点 &amp; 评测集</th>
+        <th>去噪步数</th>
+        <th>预热单块延迟</th>
+        <th>未来 50 步手臂 MAE</th>
+        <th>未来 50 步夹爪 MAE</th>
+        <th>块内单步跳变（中位 / P95 / 最大）</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>v1 <code>005000</code></b> · 3 中间帧（<code>ep 0/24/49</code>）</td>
+        <td><code>10</code></td>
+        <td><code>117.5 ms</code></td>
+        <td><code>1.870°</code></td>
+        <td><code>0.920%</code></td>
+        <td><code>0.51° / 1.04° / 1.89°</code></td>
+      </tr>
+      <tr>
+        <td><b>Opt-v2 <code>010000</code></b> · 3 中间帧（<code>ep 0/24/49</code>）</td>
+        <td><code>10</code></td>
+        <td><code>124.9 ms</code></td>
+        <td><b><code>1.505°</code></b>（-19.5%）</td>
+        <td><code>1.461%</code></td>
+        <td><code>0.61° / 1.32° / 1.53°</code></td>
+      </tr>
+      <tr>
+        <td><b>Opt-v2 <code>010000</code></b> · 3 中间帧（<code>ep 0/24/49</code>）</td>
+        <td><code>5</code></td>
+        <td><code>93.4 ms</code></td>
+        <td><b><code>1.297°</code>（-30.6%）</b></td>
+        <td><b><code>0.728%</code>（-20.9%）</b></td>
+        <td><code>0.59° / 1.24° / 1.59°</code></td>
+      </tr>
+      <tr>
+        <td><b>v1 <code>005000</code></b> · 6 帧全阶段（接近/抓取/搬运）</td>
+        <td><code>5</code></td>
+        <td><code>90.6 ms</code></td>
+        <td><code>2.568°</code></td>
+        <td><code>0.958%</code></td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><b>Opt-v2 <code>005000</code></b> · 6 帧全阶段</td>
+        <td><code>5</code></td>
+        <td><code>92.3 ms</code></td>
+        <td><code>2.389°</code></td>
+        <td><code>1.448%</code></td>
+        <td><code>0.61° / 2.45° / 2.50°</code></td>
+      </tr>
+      <tr>
+        <td><b>Opt-v2 <code>010000</code></b> · 6 帧全阶段</td>
+        <td><code>5</code></td>
+        <td><b><code>93.4 ms</code></b></td>
+        <td><b><code>1.918°</code>（-25.3%）</b></td>
+        <td><b><code>0.689%</code>（-28.1%）</b></td>
+        <td><code>0.60° / 2.22° / 2.68°</code></td>
+      </tr>
+      <tr>
+        <td><b>v1 <code>005000</code></b> · 6 帧全阶段</td>
+        <td><code>10</code></td>
+        <td><code>125.7 ms</code></td>
+        <td><code>3.171°</code></td>
+        <td><code>1.390%</code></td>
+        <td>—</td>
+      </tr>
+      <tr>
+        <td><b>Opt-v2 <code>010000</code></b> · 6 帧全阶段</td>
+        <td><code>10</code></td>
+        <td><code>124.8 ms</code></td>
+        <td><b><code>1.959°</code>（-38.2%）</b></td>
+        <td><b><code>0.953%</code>（-31.4%）</b></td>
+        <td><code>0.71° / 1.77° / 2.03°</code></td>
+      </tr>
+    </tbody>
+  </table>
+  <p><b><code>trained</code> vs <code>guided</code> RTC 同条件实测（<code>opt_v2_010000</code>，<code>denoise=5</code>，<code>inference_delay=5</code>）</b>：</p>
+  <ul>
+    <li><b><code>--inference.rtc.mode=trained</code></b>：单块耗时更低（<code>89.4 ms</code>，<code>inference_mode</code> 下 <code>87.8 ms</code>），前 5 步硬前缀误差 <code>0.000°</code>；第 5 步接缝跃变实测 <code>3.895°</code>。适合追求极速低延迟异步更新（可先于真机验证）。</li>
+    <li><b><code>--inference.rtc.mode=guided</code></b>：耗时 <code>101.3 ms</code>（仍仅 ~0.1s），前缀软引导使第 5 步接缝跃变降至 <b><code>1.462°</code></b>（比 <code>trained</code> 平顺 2.6 倍）。若真机测试 <code>trained</code> 模式偶发接缝微抖，只需将 <code>mode=trained</code> 切回 <code>mode=guided --inference.rtc.max_guidance_weight=10.0</code> 即可。</li>
+  </ul>
+
+  <h2>5. 推荐真机部署命令（已通过 CLI 参数校验）</h2>
+  <p>以下为针对 Opt-v2 最终断点（<code>010000</code> / <code>last</code>）的真机运行命令，默认使用新解锁的原生低延迟 <code>--inference.rtc.mode=trained</code> 与 <code>--policy.num_inference_steps=5</code>。如需进一步压缩推理延迟，可加上 <code>--policy.compile_model=true</code>（也已通过 CLI 校验，首次连接需几十秒编译预热）。</p>
+  <pre><code>cd /home/ubuntu/dgy/soarm-lerobot
+
+PATH="/home/ubuntu/miniconda3/envs/soarm/bin:$PATH" \
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
+/home/ubuntu/dgy/cache/pi05-soarm-env/bin/python -u -m lerobot.scripts.lerobot_rollout \
+  --strategy.type=base \
+  --inference.type=rtc \
+  --inference.rtc.mode=trained \
+  --inference.rtc.execution_horizon=10 \
+  --inference.queue_threshold=25 \
+  --policy.path=/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/last/pretrained_model \
+  --policy.n_action_steps=50 \
+  --policy.num_inference_steps=5 \
+  --interpolation_multiplier=2 \
+  --device=cuda \
+  --robot.type=so101_follower \
+  --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00 \
+  --robot.id=soarm_follower-dgy \
+  --robot.hold_position_on_connect=true \
+  --robot.disable_torque_on_disconnect=false \
+  --robot.max_relative_target=6 \
+  --robot.cameras='{
+    external: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG},
+    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG}
+  }' \
+  --task="Pick up the object and place it at the target" \
+  --fps=30 \
+  --duration=35 \
+  --interactive=true \
+  --return_to_initial_position=true \
+  --display_data=true \
+  --display_mode=rerun \
+  --display_port=9877 \
+  --play_sounds=false</code></pre>
+</main>
+</body>
+</html>

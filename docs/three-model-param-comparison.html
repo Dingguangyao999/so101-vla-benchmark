@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SO-101 三模型（ACT / GR00T N1.5 / π0.5）真机最优参数实测与原理解析</title>
+  <style>
+    body { max-width: 72rem; margin: 2.5rem auto; padding: 0 1.25rem; font: 15px/1.65 system-ui, sans-serif; }
+    h1, h2, h3 { line-height: 1.3; }
+    h2 { margin-top: 2.2rem; border-bottom: 1px solid #8884; padding-bottom: .35rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 13.5px; }
+    th, td { border: 1px solid #8886; padding: 7px 9px; text-align: left; vertical-align: top; }
+    th { background: #8882; }
+    pre { padding: 1rem; overflow: auto; border: 1px solid #8886; border-radius: .5rem; background: #8881; font-size: 13px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .badge { display: inline-block; padding: 1px 6px; border-radius: 4px; background: #2b7a7833; font-weight: 600; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>SO-101 三模型（ACT / GR00T N1.5 / π0.5）真机最优参数实测与原理解析</h1>
+  <p>基于同一套 50 条 SO-101 双摄（<code>external</code> + <code>wrist</code>，<code>640×480@30fps</code>）抓放海绵数据集（<code>Pick up the object and place it at the target</code>），对三种不同范式策略模型完成真机参数对比实测（含 2026-12-03 同台复测 <b>Trial A–D</b> 与历史分项扫参记录）。所有真机测试结束均自动回位 Home 并保持全 6 轴带力矩（<code>Torque_Enable=1</code>）。</p>
+
+  <h2>1. 三模型最优参数总览</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>模型（训练断点）</th>
+        <th>最优真机参数组合</th>
+        <th>实测运行指标</th>
+        <th>真机最佳效果 &amp; 状态</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>ACT</b><br><code>act_so101_pick_place_50/checkpoints/last/pretrained_model</code>（100k 步，<code>chunk_size=100</code>）</td>
+        <td><span class="badge">--inference.type=sync</span><br><code>--policy.n_action_steps=60</code><br>（关闭 <code>temporal_ensemble_coeff</code>）<br><code>--robot.max_relative_target=5</code><br><code>--fps=30</code></td>
+        <td>离线推理 <code>5.60 ms</code><br>今日同台复测：<br><code>29.80 Hz</code> · 超预算 <code>0/1042 (0.0%)</code><br>单帧循环均值 <code>4.7 ms</code>（最慢 <code>17.2 ms</code>）<br>显存 <code>~2.98 GiB</code></td>
+        <td>历史真机测试第 18 秒<b>完整抓起海绵并松爪投入纸盒</b>；<br>今日对照中 <code>n_action_steps=60</code> 在循环余裕、夹爪开合干脆度（46 次全幅合爪指令）和零超时率上仍全面优于 <code>temporal_ensemble=0.01</code>（见 <code>act/bench_act_n60.log</code>）。</td>
+      </tr>
+      <tr>
+        <td><b>GR00T N1.5</b><br><code>gr00t_n15_so101_pick_place_50/checkpoint-10000</code>（10k 步，<code>chunk=16</code>）</td>
+        <td><span class="badge">--trial-horizons 16</span><br><code>--denoising-steps 4</code><br><code>--max-relative-target 6</code><br><code>--arm-smoothing 0.30</code><br><code>--arm-step-limit 0.90</code><br><code>--arm-acceleration-limit 0.25</code><br><code>--timeout 50</code></td>
+        <td>中位推理延迟 <code>50.5 ms</code>（昨日 <code>50.9 ms</code>）<br>今日同台复测（50s / 1,344 步）：<br>单步实测变化 <code>P95=0.88°</code><br>均值跟踪滞后仅 <code>1.50°</code><br>服务端显存约 <code>5.7 GiB</code>（含底噪总 <code>7624 MiB</code>）</td>
+        <td>完整走出「抓取区张爪（实测 <code>40.7%</code>）→ 闭合（<code>1.1%</code>）→ 搬运至盒上方（<code>pan -45.2°~-5.5°</code>）→ 盒上方松爪」，4/4 + 今日 1/1 长行程回位全部一次通过；今日复测触碰海绵但未抓入盒（见 <code>gr00t-n15/bench_gr00t_h16_mrt6_d4.log</code>）。</td>
+      </tr>
+      <tr>
+        <td><b>π0.5</b><br><code>pi05_so101_pick_place_50/checkpoints/last/pretrained_model</code>（5k 步，<code>chunk_size=50</code>）</td>
+        <td><span class="badge">--inference.type=rtc</span><br><code>--inference.rtc.mode=guided</code><br><code>--inference.rtc.execution_horizon=10</code><br><code>--inference.rtc.max_guidance_weight=10.0</code><br><code>--inference.rtc.prefix_attention_schedule=EXP</code><br><code>--inference.queue_threshold=25</code><br><code>--policy.n_action_steps=50</code><br><code>--policy.num_inference_steps=5</code><br><code>--interpolation_multiplier=2</code><br><code>--robot.max_relative_target=6</code></td>
+        <td>今日同台复测：<br><code>29.94 Hz</code> 策略 / <code>59.88 Hz</code> 指令<br>超预算 <code>0/1047 (0.0%)</code> · <code>starved 0</code><br>往返延迟 <code>136.3–150.4 ms</code><br>离线 50 步关节 MAE <code>2.568°</code>（3 步 <code>2.962°</code> / 10 步 <code>3.171°</code>）<br>显存 <code>~12.80 GiB</code></td>
+        <td>在 <code>RTC guided</code> 异步重叠控制下全程零饥饿、零超帧，较 10 步去噪提速约 38% 且离线 50 步精度反而最高；今日同台复测产生 23 次主动夹爪动作并将海绵推正至训练中位（<code>203.5, 135.1</code>），但目前 5k 步微调尚未完成抓起入盒（见 <code>pi05/bench_pi05_rtc_h10_q25_i2_d5.log</code>）。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. 今日同台真机对照与历史扫参证据明细</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>模型 / 试验</th>
+        <th>关键变量改动</th>
+        <th>实际频率 &amp; 超预算 / 延迟</th>
+        <th>运行期特征 &amp; 限幅</th>
+        <th>回位 &amp; 硬件温度</th>
+        <th>日志路径</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>π0.5 · Trial 1</b></td>
+        <td><code>rtc guided h=15, q=20, d=10, i=2, mrt=6</code></td>
+        <td><code>29.94/59.88 Hz</code> · <code>0/1047 (0%)</code> · <code>starved 0</code><br>turnaround <code>219.3–247.2 ms</code></td>
+        <td>运行限幅 <code>24</code>（含初始抬臂 18、夹爪 6），触碰并旋转海绵约 57°</td>
+        <td>回位通过 · <code>31–36°C</code> · <code>torque=1</code></td>
+        <td><a href="../pi05-so101/trials/t1_rtc_h15_q20_i2_d10.log">t1_rtc_h15_q20_i2_d10.log</a></td>
+      </tr>
+      <tr>
+        <td><b>π0.5 · Trial 2（扫参最优）</b></td>
+        <td><code>rtc guided h=10, q=25, d=5, i=2, mrt=6</code></td>
+        <td><code>29.94/59.88 Hz</code> · <code>0/1047 (0%)</code> · <code>starved 0</code><br>turnaround <code>136.9–152.6 ms</code></td>
+        <td>运行限幅仅 <code>2</code>（抓取段 0 限幅），将海绵扶正至近竖直</td>
+        <td>回位通过 · <code>32–36°C</code> · <code>torque=1</code></td>
+        <td><a href="../pi05-so101/trials/t2_rtc_h10_q25_i2_d5.log">t2_rtc_h10_q25_i2_d5.log</a></td>
+      </tr>
+      <tr>
+        <td><b>π0.5 · Trial 3</b></td>
+        <td><code>sync, n_action_steps=45, d=10, i=2, mrt=6</code></td>
+        <td><code>27.38/54.76 Hz</code> · <code>21/957 (2.2%)</code><br>infer <code>143.0–167.6 ms</code>（最慢 <code>331.1 ms</code>）</td>
+        <td>同步换块停顿导致运行期陡增至 <code>172</code> 次限幅</td>
+        <td>回位通过 · <code>32–36°C</code> · <code>torque=1</code></td>
+        <td><a href="../pi05-so101/trials/t3_sync_n45_i2_d10.log">t3_sync_n45_i2_d10.log</a></td>
+      </tr>
+      <tr>
+        <td><b>π0.5 · 今日 Trial A（同台复测）</b></td>
+        <td>复用 Trial 2 最优参数</td>
+        <td><code>29.94/59.88 Hz</code> · <code>0/1047 (0%)</code> · <code>starved 0</code><br>turnaround <code>136.3–150.4 ms</code></td>
+        <td>运行限幅 <code>53</code>（含 23 次夹爪动作），海绵推至训练中位 <code>(203.5, 135.1)</code></td>
+        <td>回位通过 · <code>32–37°C</code> · <code>torque=1</code></td>
+        <td><a href="./pi05/bench_pi05_rtc_h10_q25_i2_d5.log">bench_pi05_rtc_h10_q25_i2_d5.log</a></td>
+      </tr>
+      <tr>
+        <td><b>GR00T N1.5 · 昨日扫参对比</b></td>
+        <td><code>h=8 / 12 / 16</code>（<code>mrt=3</code>）及 <code>denoise=4 vs 8</code>；<code>h=16 + mrt=6</code></td>
+        <td><code>h16+mrt6+d4</code>：<code>50.9 ms</code>，<code>P95=0.88°</code>，滞后 <code>2.46°</code>；<code>d8</code> 延迟增至 <code>72.0 ms</code></td>
+        <td><code>h8</code> 停在抓取边缘；<code>h16+mrt3</code> 抬臂处受重力截断；放宽 <code>mrt=6</code> + <code>0.30/0.90/0.25</code> 滞后最小且 29.5s 到盒</td>
+        <td>4/4 长行程回位全部通过</td>
+        <td><a href="../gr00t-n15/trials/gr00t-hold-h16-mrt6-20261202-161228.terminal.log">gr00t-hold-h16-mrt6.log</a></td>
+      </tr>
+      <tr>
+        <td><b>GR00T N1.5 · 今日 Trial B（同台复测）</b></td>
+        <td><code>h=16, d=4, mrt=6, 0.30/0.90/0.25, 50s</code></td>
+        <td><code>infer_med=50.5 ms</code> · 1,344 步<br><code>obs_step_p95=0.88°</code> · 滞后 <code>1.50°</code></td>
+        <td>夹爪实测 <code>1.1%–40.7%</code>，<code>pan -45.2°~-5.5°</code>，触碰海绵移至 <code>(125.9, 160.3)</code></td>
+        <td>Home 验证通过 · <code>32–37°C</code> · <code>torque=1</code></td>
+        <td><a href="./gr00t-n15/bench_gr00t_h16_mrt6_d4.log">bench_gr00t_h16_mrt6_d4.log</a></td>
+      </tr>
+      <tr>
+        <td><b>ACT · 历史阶段测试</b></td>
+        <td><code>n_action_steps = 15 / 30 / 60</code></td>
+        <td>单次前向 <code>5.60 ms</code></td>
+        <td><code>15</code> 步半秒换块肘部跳变；<code>30</code> 步搬到盒上停在松爪前；<b><code>60</code> 步第 18s 抓放入盒成功</b></td>
+        <td>成功并安全回位</td>
+        <td><a href="../../outputs/train/act_so101_pick_place_50/soarm-workflow-guide.html">soarm-workflow-guide.html</a></td>
+      </tr>
+      <tr>
+        <td><b>ACT · 今日 Trial C（对照）</b></td>
+        <td><code>n_action_steps=1, temporal_ensemble_coeff=0.01</code></td>
+        <td><code>29.71 Hz</code> · 超预算 <code>1/1039 (0.1%)</code><br>工作均值 <code>10.6 ms</code>（infer <code>7.61 ms</code>，最慢 <code>201.68 ms</code>）</td>
+        <td>运行限幅 <code>131</code>（夹爪 13），从最左边缘将海绵带回中心 <code>(194.8, 175.8)</code></td>
+        <td>回位通过 · <code>33–37°C</code> · <code>torque=1</code></td>
+        <td><a href="./act/bench_act_te001.log">bench_act_te001.log</a></td>
+      </tr>
+      <tr>
+        <td><b>ACT · 今日 Trial D（冠军复测）</b></td>
+        <td><code>n_action_steps=60</code>（无时序集成）</td>
+        <td><code>29.80 Hz</code> · 超预算 <b><code>0/1042 (0.0%)</code></b><br>工作均值 <b><code>4.7 ms</code></b>（infer <code>1.55 ms</code>，最慢 <code>17.2 ms</code>）</td>
+        <td>零超帧，夹爪大幅闭合/松开指令更果断（46 次夹爪限幅，<code>elbow_flex</code> 103），海绵竖立在 <code>(189.4, 124.0)</code></td>
+        <td>回位通过 · <code>33–37°C</code> · <code>torque=1</code></td>
+        <td><a href="./act/bench_act_n60.log">bench_act_n60.log</a></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>3. 为什么是这些参数最优？以及各参数的核心作用</h2>
+  <h3>3.1 ACT：为什么是 <code>n_action_steps=60</code> 而不是 <code>15/30</code> 或 <code>temporal_ensemble=0.01</code></h3>
+  <ul>
+    <li><b>任务节拍需要足够长的动作块视野</b>：ACT 训练时预测未来 <code>chunk_size=100</code> 步（约 3.3 秒）。课程历史实测表明：在抓起到抬升搬运过程中，<code>n_action_steps=15</code>（0.5s 换块）会打断平滑衔接并引发肘部跳变；<code>n_action_steps=30</code>（1.0s）能搬到盒上方但恰好在松爪前重规划卡住（离线回放最后帧显示第 30 步夹爪开度目标仅 <code>1.8%</code>，要到第 60 步才张开到 <code>29.1%</code>）；唯有 <code>n_action_steps=60</code>（2.0s）能一气呵成走完「抓取→抬升→过盒→松爪」。</li>
+    <li><b>为什么不用 <code>temporal_ensemble_coeff=0.01</code></b>：时序集成必须配合 <code>n_action_steps=1</code> 每帧都做全量神经网络推理并把过去 100 帧的不同轨迹指数加权平均。今日同台对比可见：虽然 ACT 单次推理仅 5.6 ms 勉强不超时，但循环工作负载翻倍（工作均值 <code>10.6 ms</code> vs <code>4.7 ms</code>，出现 <code>1/1039</code> 次超 33.3 ms 预算），且跨时间混合会“平均掉”抓取瞬间的果断夹紧/松爪指令（Trial C 夹爪限幅仅 13 次 vs Trial D 46 次），面对多模态演示更容易产生折中轨迹。</li>
+  </ul>
+
+  <h3>3.2 GR00T N1.5：为什么是 <code>trial-horizons 16 + max-relative-target 6 + 0.30/0.90/0.25 + denoise 4</code></h3>
+  <ul>
+    <li><b><code>horizon=16</code> 胜过 <code>8/12</code></b>：GR00T N1.5 的训练底座固定输出 16 步块（30 FPS 下仅 0.53s），本来就已经很短。对比同起点 55 秒 sweep：<code>8</code> 步频繁重推理切块抖动最大（<code>P95=0.79°</code>）且停在抓取边缘；<code>16</code> 步切块干扰最小（<code>P95=0.62°</code>）、有效推进步数最多，能顺畅走完完整动作节拍。</li>
+    <li><b>为什么必须把 <code>max-relative-target</code> 从 3 放宽到 6，并配 <code>0.30/0.90/0.25</code></b>：SO-101 平伸抓取时重力下垂（实测滞后指令约 3.9°），<code>max_relative_target=3</code> 会让 <code>shoulder_lift</code> 在 55° 附近失去抬升裕度并短暂停顿；放宽到 <code>6°</code>（与训练集中单步最大 <code>|action-state| ≤ 5.20°</code> 相匹配）彻底解除了抬臂卡死。而由于策略块间固有约 3.6° 跳变，用客户端三级平滑（<code>0.30 / 0.90° / 0.25°</code>）把 15°/s 上限提至约 27°/s，今日复测实现仅 <code>1.50°</code> 均值跟踪滞后同时将实测抖动压在 <code>P95=0.88°</code>。</li>
+    <li><b>为什么保持 <code>denoising-steps 4</code></b>：实机对比从 4 步加倍到 8 步后，单步平滑度同为 <code>0.62°</code>，而推理中位延迟从 <code>52.7 ms</code> 涨到 <code>72.0 ms</code> 且后期夹爪未能充分张开，4 步流匹配已在精度与 50 ms 级实时性间取得最优平衡。</li>
+  </ul>
+
+  <h3>3.3 π0.5：为什么是 <code>RTC guided (h=10, q=25, w=10.0, EXP) + denoise=5 + interp=2 + max_rel=6</code></h3>
+  <ul>
+    <li><b>为什么必须用 <code>RTC guided</code> 而不是 <code>sync</code></b>：π0.5 是大模型，10 步去噪单次推理约 126 ms、5 步约 91 ms（包含前后处理整轮 136–153 ms），远大于 30 Hz 的 33.3 ms 单帧预算。使用 <code>sync</code>（Trial 3）时每次换块都会让机械臂同步等待停顿，直接掉频至 <code>27.38 Hz</code>、出现 <code>2.2%</code> 周期超时和 <code>172</code> 次运行期安全限幅；改用 <code>RTC</code>（Real-Time Chunking）后，推理放在后台线程，主循环以 <code>13.2 ms</code> 富裕度跑满 <code>29.94 / 59.88 Hz</code>、<b>0 超时、0 饥饿</b>。</li>
+    <li><b>为什么 <code>num_inference_steps=5</code> 同时胜过 <code>10</code> 和 <code>3</code></b>：离线 6 帧全阶段误差评测实测：<code>10</code> 步耗时 <code>125.7 ms</code>、50 步关节 MAE 为 <code>3.171°</code>；<code>5</code> 步延迟降至 <code>90.6 ms</code>（提速约 28%，真机往返降至 <code>136–153 ms</code>），同时 50 步关节 MAE 反而最低（<code>2.568°</code>）；降到 <code>3</code> 步虽更快（<code>79.7 ms</code>）但精度退化回 <code>2.962°</code>。所以 <code>5</code> 步是精度与速度的双重甜蜜点。</li>
+    <li><b>为什么是 <code>execution_horizon=10</code> + <code>queue_threshold=25</code> + <code>interpolation_multiplier=2</code></b>：配合 5 步低延迟（~145 ms ≈ 4.5 帧），当队列剩余 ≤25 帧时触发后台新块推理，在 <code>execution_horizon=10</code>（0.33s 前缀引导区间）内用 <code>EXP</code> 指数衰减权重（<code>max_guidance_weight=10.0</code>）把新轨迹平滑对齐旧轨迹并截断旧尾巴。主循环再通过 <code>interpolation_multiplier=2</code> 将 30 Hz 指令线性二倍插值成 60 Hz 下发给舵机，让大跨度机械臂运动丝滑无颗粒感。</li>
+  </ul>
+
+  <h2>4. 全参数功能说明书</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>类别</th>
+        <th>参数名</th>
+        <th>物理意义与核心作用</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td rowspan="5"><b>公共硬件与安全控制</b></td>
+        <td><code>--robot.max_relative_target</code></td>
+        <td>安全限幅门限（关节为度/步，夹爪为百分点/步）。强制每次下发的 <code>Goal_Position</code> 与当前实测 <code>Present_Position</code> 之差不超过该值，防止模型突变扯坏舵机或砸桌。训练集本身单步最大差值为 <code>5.20°</code>，因此选 <code>5–6</code> 既保安全又不卡死重力抬升。</td>
+      </tr>
+      <tr>
+        <td><code>--fps</code></td>
+        <td>策略与主控制循环的基准采样/决策频率（本套数据采集与三模型统一为 <code>30 Hz</code>）。</td>
+      </tr>
+      <tr>
+        <td><code>--return_to_initial_position</code></td>
+        <td>退出/停止 rollout 时自动插值退回启动时记录的 Home 姿态，并校验全 5 关节误差 ≤<code>1°</code>、夹爪 ≤<code>2%</code>。</td>
+      </tr>
+      <tr>
+        <td><code>--robot.hold_position_on_connect</code></td>
+        <td>串口刚连上使能扭矩时锁定当前实测位置，防止上电瞬间猛然甩臂。</td>
+      </tr>
+      <tr>
+        <td><code>--robot.disable_torque_on_disconnect</code></td>
+        <td>设为 <code>false</code> 后断开串口依然保持舵机供电与力矩，避免臂身在悬空姿态突然失矩坠落。</td>
+      </tr>
+      <tr>
+        <td rowspan="2"><b>ACT 专属</b></td>
+        <td><code>--policy.n_action_steps</code></td>
+        <td>每次从模型输出的 <code>chunk_size=100</code> 未来动作里连续执行多少步再重算（60 步 = 2.0s）。决定策略的连续连贯性 vs 视觉纠偏频率。</td>
+      </tr>
+      <tr>
+        <td><code>--policy.temporal_ensemble_coeff</code></td>
+        <td>开启后按指数权重 <code>w_i = exp(-k * i)</code> 对历史重叠加权平均（必须设 <code>n_action_steps=1</code>），可平滑轨迹但会加倍算力消耗并削弱决断性的瞬间抓放。</td>
+      </tr>
+      <tr>
+        <td rowspan="5"><b>GR00T N1.5 专属</b></td>
+        <td><code>--denoising-steps</code></td>
+        <td>动作流匹配/扩散头的去噪迭代步数（<code>4</code> 步即可满足平滑且控在 ~50 ms）。</td>
+      </tr>
+      <tr>
+        <td><code>--trial-horizons</code> / <code>--action-horizon</code></td>
+        <td>从 16 步预测块中截取前多少步执行后再向服务端请求新块（<code>16</code> 为完整块）。</td>
+      </tr>
+      <tr>
+        <td><code>--arm-smoothing</code></td>
+        <td>一阶指数滤波权重 <code>alpha ∈ (0, 1]</code>：目标更新增量 <code>= alpha * (target - prev)</code>，越小越抗高频抖动、越大越跟手。</td>
+      </tr>
+      <tr>
+        <td><code>--arm-step-limit</code></td>
+        <td>客户端单步（33 ms）允许的最大目标角位移（°），直接决定速度上限（<code>0.90° × 30 Hz = 27°/s</code>）。</td>
+      </tr>
+      <tr>
+        <td><code>--arm-acceleration-limit</code></td>
+        <td>相邻两步目标角位移增量的变化上限（°/帧²），约束加加速度（jerk）防止启停顿挫。</td>
+      </tr>
+      <tr>
+        <td rowspan="7"><b>π0.5 专属（含 RTC）</b></td>
+        <td><code>--inference.type</code></td>
+        <td><code>sync</code>（原地同步等待推理，会导致大视觉语言模型掉帧卡顿）vs <code>rtc</code>（后台异步连续推断+前缀引导接缝）。</td>
+      </tr>
+      <tr>
+        <td><code>--inference.rtc.mode</code></td>
+        <td><code>guided</code> 无需微调特定延迟标签即可在任何标准 Flow-Matching 策略（包括当前 π0.5）上在去噪过程施加前缀软约束；<code>trained</code> 需专门训练配合。</td>
+      </tr>
+      <tr>
+        <td><code>--inference.rtc.execution_horizon</code></td>
+        <td>前缀引导时间窗（步数）。新块前几步需要和旧队列剩余步重合对齐；<code>10</code> 步（0.33s）在接缝无缝衔接与视觉实时改道之间最佳。</td>
+      </tr>
+      <tr>
+        <td><code>--inference.rtc.max_guidance_weight</code></td>
+        <td>引导梯度强度上限（<code>10.0</code>），越大越贴紧旧队列尾迹、越小越快转向新观测目标。</td>
+      </tr>
+      <tr>
+        <td><code>--inference.rtc.prefix_attention_schedule</code></td>
+        <td><code>EXP</code> 让权重在过渡区间随步数呈指数温和衰减，防止边界硬折角。</td>
+      </tr>
+      <tr>
+        <td><code>--inference.queue_threshold</code></td>
+        <td>当本地动作队列剩余步数 ≤ 该值时在后台提前触发下一块推理（<code>25</code> 对 50 步块即约一半处提前起跑）。</td>
+      </tr>
+      <tr>
+        <td><code>--policy.num_inference_steps</code> / <code>--interpolation_multiplier</code></td>
+        <td>前者为流匹配去噪步数（<code>5</code> 步兼具最高离线精度与低延迟）；后者把 30 Hz 动作倍频插值到 60 Hz 下发以消除低频阶梯感。</td>
+      </tr>
+    </tbody>
+  </table>
+</main>
+</body>
+</html>

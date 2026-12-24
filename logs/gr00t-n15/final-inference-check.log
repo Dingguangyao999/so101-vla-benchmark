@@ -1,0 +1,27 @@
+`use_fast` is set to `True` but the image processor class does not have a fast version.  Falling back to the slow version.
+Matched model-00001-of-00002.safetensors: 765 indexed tensors
+Matched model-00002-of-00002.safetensors: 134 indexed tensors
+Initialized dataset soarm_pick_place_20261201_155013_gr00t_n15_v21 with new_embodiment
+Model not found or avail in the huggingface hub. Loading from local path: /home/ubuntu/dgy/outputs/train/gr00t_n15_so101_pick_place_50/checkpoint-10000
+Loading pretrained dual brain from /home/ubuntu/dgy/outputs/train/gr00t_n15_so101_pick_place_50/checkpoint-10000
+Tune backbone vision tower: True
+Tune backbone LLM: False
+Tune action head projector: True
+Tune action head DiT: True
+Model not found or avail in the huggingface hub. Loading from local path: /home/ubuntu/dgy/outputs/train/gr00t_n15_so101_pick_place_50/checkpoint-10000
+Tune backbone llm: False
+Tune backbone visual: True
+Total number of DiT parameters:  550386688
+Total number of SelfAttentionTransformer parameters:  201433088
+Tune action head projector: True
+Tune action head diffusion model: True
+Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]Loading checkpoint shards:  50%|█████     | 1/2 [00:00<00:00,  8.63it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  7.02it/s]Loading checkpoint shards: 100%|██████████| 2/2 [00:00<00:00,  7.22it/s]
+Tune backbone llm: False
+Tune backbone visual: True
+Tune action head projector: True
+Tune action head diffusion model: True
+Set action denoising steps to 4
+Episode 0, step 463: {'action.single_arm': [16, 5], 'action.gripper': [16, 1]}, all finite
+Episode 24, step 385: {'action.single_arm': [16, 5], 'action.gripper': [16, 1]}, all finite
+Episode 49, step 305: {'action.single_arm': [16, 5], 'action.gripper': [16, 1]}, all finite
+Checkpoint 10000 passed offline inference. Training loss: 0.06097276431694627

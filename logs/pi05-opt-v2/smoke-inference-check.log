@@ -1,0 +1,13 @@
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.embeddings.patch_embedding.bias
+WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.embeddings.patch_embedding.weight
+The PI05 model is a direct port of the OpenPI implementation. 
+This implementation follows the original OpenPI structure for compatibility. 
+Original implementation: https://github.com/Physical-Intelligence/openpi
+Loading model from: /home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2_smoke/checkpoints/last/pretrained_model
+✓ Loaded state dict from model.safetensors
+All keys loaded successfully!
+rtc_training_max_delay = 10
+freeze_vision_encoder = True
+trained_mode_supported = True
+predict_action_chunk shape = (1, 50, 6) finite = True unnorm shape = (50, 6)
+ROLLOUT_CLI_TRAINED_RTC_OK mode= trained horizon= 10 denoise= 5

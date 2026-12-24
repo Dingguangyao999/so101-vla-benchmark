@@ -1,0 +1,121 @@
+# SO-101 VLA Pick-and-Place Benchmark (`ACT` / `GR00T N1.5` / `π0.5`)
+
+SO-101 双摄桌面抓放任务上对 **ACT**、**GR00T N1.5** 与 **π0.5（初版 v1 & 治本优化版 Opt-v2）** 的完整训练配置、真机参数扫描、同台对照实测与部署指南。
+
+![SO-101 桌面抓放示教俯视示意（ep0 / ep1 首帧）](assets/dataset_setup_ep0_ep1.jpg)
+
+> **关于大文件**：遵循 GitHub 规范，本仓库仅包含代码、配置、上游补丁、HTML 实验报告、精选日志与示意图；模型权重（约 `67 GB`）与原始视频数据集（`825 MB`）已通过 `.gitignore` 排除，如需公开分享可托管至 **Hugging Face Hub**。
+
+---
+
+## 1. 实验环境与数据集
+
+- **机械臂**：SO-101 Follower（5 自由度 + 夹爪，Feetech 串口总线，标定 ID `soarm_follower-dgy`）
+- **双路相机**：`external`（桌面俯视）+ `wrist`（腕部近景），均为 `640×480 @ 30 FPS (MJPG)`
+- **算力**：单卡 NVIDIA RTX 4090 D（`49,140 MiB` VRAM）
+- **任务指令**：`Pick up the object and place it at the target`（将左侧竖立海绵抓起放入右侧纸盒）
+- **示教数据**：50 条回合、`33,947` 帧、`30 FPS`（LeRobot v3.0；GR00T N1.5 使用对应 v2.1 转换副本）
+  - 全部 50 条首帧海绵中心分布（`640×480`）：`X` 中位数 `204.6`（`p10=160.6, p90=288.7`），`Y` 中位数 `163.2`（`p10=127.9, p90=190.1`）
+  - 示教单步最大 `|action - state| ≤ 5.20°`
+
+---
+
+## 2. 四版本模型实测总对比
+
+| 模型版本 | 训练配置与收敛 | 最优真机推理参数 | 速度 / 精度 / 显存 | 真机效果与状态 |
+|---|---|---|---|---|
+| **ACT**<br>（`chunk_size=100`） | `100k` 步 | `--inference.type=sync`<br>`--policy.n_action_steps=60`（关闭时序集成）<br>`--robot.max_relative_target=5` | 离线 `5.60 ms`；真机 `29.80 Hz`、`0/1042` 超预算、单帧工作均值 `4.7 ms`、显存 `~2.98 GiB` | **唯一已在真机完成抓放入盒**（历史测试约第 `18s` 入盒）；同台对比优于 `temporal_ensemble_coeff=0.01`（工作均值翻倍至 `10.6 ms`） |
+| **GR00T N1.5**<br>（`chunk=16`） | `10k` 步（`33m 37s`）、均值 Loss `0.0610` | `--trial-horizons 16 --denoising-steps 4`<br>`--max-relative-target 6`<br>`--arm-smoothing 0.30 --arm-step-limit 0.90 --arm-acceleration-limit 0.25 --timeout 50` | 推理中位 `50.5–50.9 ms`；实测单步变化 `P95=0.62°–0.88°`、滞后 `1.50°–2.46°`、GPU 总占 `~7.62 GiB` | 完整走出「张爪（`40.7%–50.1%`）→ 合爪 → 移至盒上方 → 松爪」节拍，5/5 次长行程自动回位通过；近期碰推海绵未入盒 |
+| **π0.5 初版（v1）**<br>（`chunk_size=50`） | `5k` 步、`bs=4`（仅 `0.59` epoch）、全参 `4.14B`、`1h 45m 52s`、末 10 均 Loss `0.0116` | `--inference.type=rtc --inference.rtc.mode=guided`<br>`execution_horizon=10`、`queue_threshold=25`、`max_guidance_weight=10.0`、`EXP`<br>`num_inference_steps=5`、`interpolation_multiplier=2`、`max_relative_target=6` | 离线 6 帧（`d=5`）：`90.6 ms`、手臂 MAE `2.568°` / 夹爪 `0.958%`；真机 `29.94/59.88 Hz`、`0` 超预算、`starved 0`、往返 `136–153 ms`、显存 `~12.8 GiB` | `RTC guided` 流畅度完胜 `sync n=45`（掉频至 `27.38 Hz`、`172` 次限幅）；因训练不足未入盒 |
+| **π0.5 优化版（Opt-v2）**<br>（`chunk_size=50`） | `10k` 步、`bs=8`（**`2.36` epochs**）、**冻结视觉塔**（`3.73B/4.14B`）、**纯光度增强**、`rtc_training_max_delay=10`、`5h 49m 42s`、末 10 均 Loss **`0.0080`** | `--inference.type=rtc --inference.rtc.mode=trained`（极速）或 `guided`（最平顺接缝）<br>`execution_horizon=10`、`queue_threshold=25`、`num_inference_steps=5`、`interpolation_multiplier=2`、`max_relative_target=6` | 离线 6 帧（`d=5`）：**手臂 MAE `1.918°`（-25.3%）、夹爪 `0.689%`（-28.1%）**；3 中间帧 **手臂 `1.297°`（-30.6%）、夹爪 `0.728%`（-20.9%）**；`trained` RTC **`87.8–89.4 ms`** / `guided` `101.3 ms` | 已完成离线 A/B 验收与全链路真机启动校验（加载 `8.8G` 权重固定需约 `60s`），待接回硬件开展抓放实测 |
+
+---
+
+## 3. 核心调优结论
+
+1. **ACT**：在 `chunk_size=100` 下，`15` 步换块过频会打断轨迹，`30` 步会在盒上方松爪前重规划卡住，`60` 步（2 秒）能连贯走完抓取→搬运→松爪；`temporal_ensemble_coeff=0.01` 需每帧重推并加权平均，算力翻倍且削弱瞬间合爪力度。
+2. **GR00T N1.5**：`16` 步整块切块抖动最小；原 `max_relative_target=3` 会在平伸重力下垂处（滞后约 `3.9°`）截断抬升，放宽至 `6` 并配合 `0.30/0.90/0.25` 三级平滑滤波可消除卡顿并压低跟踪滞后；`4` 步去噪在精度与 `~50 ms` 延迟间优于 `8` 步。
+3. **π0.5**：大模型推理耗时远超 `33.3 ms` 帧周期，必须使用异步 **RTC** 取代 `sync` 才能跑满 `30/60 Hz`；`num_inference_steps=5` 同时在离线精度与速度上优于 `3` 步和 `10` 步。**Opt-v2** 进一步解决 4 项训练根因：
+   - 冻结 SigLIP 视觉编码器（保护预训练泛化能力，且 `bs=8` 峰值显存 `34.2 GiB` 比 v1 `bs=4` 的 `41.5 GiB` 还低）；
+   - 开启 5 项纯光度增强（亮度/对比度/饱和度/色调/锐度），刻意关闭 `RandomAffine` 防止像素-关节坐标错位；
+   - 开启 `rtc_training_max_delay=10`，解锁原生低延迟 `--inference.rtc.mode=trained`（`89.4 ms` vs `guided` `101.3 ms`；若追求更平顺接缝，`guided` 仍可用且接缝跃变仅 `1.462°`）；
+   - 扩充为 `bs=8 × 10,000` 步（`2.36` epochs）并完整走完余弦退火。
+4. **安全参数**：统一启用 `--robot.hold_position_on_connect=true`、`--robot.disable_torque_on_disconnect=false`（退出不断电失矩）与 `--return_to_initial_position=true`。
+
+---
+
+## 4. 快速复现命令
+
+### 4.1 应用 LeRobot 上游补丁
+详见 [patches/UPSTREAM.md](patches/UPSTREAM.md)。
+
+### 4.2 π0.5 Opt-v2 真机推理（原生 `trained` RTC）
+> 注意：π0.5 权重约 `8.8 GB`，启动后需等待约 `60–65 秒` 加载完成才会显示 `/start` 提示。
+
+```bash
+cd /path/to/soarm-lerobot && \
+PATH="/path/to/soarm-env/bin:$PATH" \
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
+/path/to/pi05-soarm-env/bin/python -u -m lerobot.scripts.lerobot_rollout \
+  --strategy.type=base \
+  --inference.type=rtc \
+  --inference.rtc.mode=trained \
+  --inference.rtc.execution_horizon=10 \
+  --inference.queue_threshold=25 \
+  --policy.path=/path/to/pi05_so101_pick_place_50_opt_v2/checkpoints/last/pretrained_model \
+  --policy.n_action_steps=50 \
+  --policy.num_inference_steps=5 \
+  --interpolation_multiplier=2 \
+  --device=cuda \
+  --robot.type=so101_follower \
+  --robot.port=/dev/serial/by-id/<YOUR_FOLLOWER_PORT> \
+  --robot.id=soarm_follower-dgy \
+  --robot.hold_position_on_connect=true \
+  --robot.disable_torque_on_disconnect=false \
+  --robot.max_relative_target=6 \
+  --robot.cameras='{external: {type: opencv, index_or_path: <EXT_CAM>, width: 640, height: 480, fps: 30, fourcc: MJPG}, wrist: {type: opencv, index_or_path: <WRIST_CAM>, width: 640, height: 480, fps: 30, fourcc: MJPG}}' \
+  --task="Pick up the object and place it at the target" \
+  --fps=30 --duration=35 --interactive=true \
+  --return_to_initial_position=true \
+  --display_data=true --display_mode=rerun --display_port=9877 --play_sounds=false
+```
+
+### 4.3 ACT 与 GR00T N1.5 最优命令
+- **ACT**：见 [docs/act-workflow-guide.html](docs/act-workflow-guide.html)（`--inference.type=sync --policy.n_action_steps=60 --robot.max_relative_target=5`）
+- **GR00T N1.5**：见 [docs/gr00t-n15-workflow-guide.html](docs/gr00t-n15-workflow-guide.html)（服务端 `scripts/inference_service.py --denoising-steps 4`，客户端 `scripts/gr00t_so101_client.py --trial-horizons 16 --max-relative-target 6 --arm-smoothing 0.30 --arm-step-limit 0.90 --arm-acceleration-limit 0.25 --timeout 50`）
+
+---
+
+## 5. 仓库目录结构
+
+```text
+so101-vla-benchmark/
+├── README.md
+├── .gitignore
+├── assets/
+│   └── dataset_setup_ep0_ep1.jpg        # 桌面抓放示教俯视示意图
+├── scripts/
+│   ├── gr00t_so101_client.py            # GR00T N1.5 SO-101 客户端（含平滑滤波与长行程安全回位）
+│   ├── soarm_manual_record.py           # 手动示教录制辅助脚本
+│   └── record_chapter12.sh              # 第 12 章示教录制启动脚本
+├── configs/
+│   ├── soarm/chapter12_manual.yaml      # 双摄与录制配置
+│   ├── act/{config,train_config}.json
+│   ├── gr00t-n15/config.json
+│   ├── pi05-v1/{config,train_config}.json
+│   └── pi05-opt-v2/{config,train_config}.json
+├── patches/
+│   ├── UPSTREAM.md                      # 上游仓库版本与补丁说明
+│   └── soarm-lerobot-modifications.patch
+├── docs/
+│   ├── three-model-param-comparison.html # 三模型参数实测与原理解析总报告
+│   ├── act-workflow-guide.html
+│   ├── gr00t-n15-workflow-guide.html
+│   ├── pi05-v1-workflow-guide.html
+│   └── pi05-opt-v2-workflow-guide.html
+└── logs/                                # 精选轻量离线核验与真机对比日志（按模型隔离）
+    ├── act/
+    ├── gr00t-n15/
+    ├── pi05-v1/
+    └── pi05-opt-v2/
+```
