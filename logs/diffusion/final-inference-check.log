@@ -1,0 +1,60 @@
+=== LOADING DATASET ===
+num_episodes=50, num_frames=33947
+Representative anchors (ep, t, start, end): [(0, 417, 0, 927), (10, 8572, 8232, 8988), (20, 15521, 15239, 15867), (30, 22201, 21956, 22502), (40, 28334, 28083, 28642), (49, 33610, 33336, 33947)]
+
+=== CHECKPOINT PROGRESSION (DDIM, num_inference_steps=16, 6 episodes) ===
+Loading weights from local directory
+  [ckpt 010000] lat=79.90ms (p50=79.99) | arm_MAE=2.265 deg | grip_MAE=2.168% | step0_arm_MAE=2.194 deg | intra_delta(med=0.20, p95=0.86, max=2.89) deg | vram=1190.5 MiB | finite=True
+Loading weights from local directory
+  [ckpt 020000] lat=80.31ms (p50=80.64) | arm_MAE=1.151 deg | grip_MAE=0.660% | step0_arm_MAE=1.104 deg | intra_delta(med=0.14, p95=0.70, max=1.27) deg | vram=1193.2 MiB | finite=True
+Loading weights from local directory
+  [ckpt 030000] lat=80.04ms (p50=80.27) | arm_MAE=0.631 deg | grip_MAE=0.493% | step0_arm_MAE=0.539 deg | intra_delta(med=0.11, p95=0.69, max=1.34) deg | vram=1193.2 MiB | finite=True
+Loading weights from local directory
+  [ckpt 035000] lat=80.39ms (p50=80.44) | arm_MAE=0.518 deg | grip_MAE=0.264% | step0_arm_MAE=0.426 deg | intra_delta(med=0.10, p95=0.67, max=1.16) deg | vram=1193.2 MiB | finite=True
+
+=== SCHEDULER & DENOISING-STEP SWEEP ON 035000 (last) ===
+  [DDIM d=  4] lat_mean= 22.43 ms (p50= 22.40, p95= 22.95) | arm_MAE=0.576 deg | grip_MAE=0.276% | step0_arm_MAE=0.539 deg | intra_delta(med=0.13, p95=0.74, max=1.74) deg | vram=1193.2 MiB | finite=True
+  [DDIM d=  8] lat_mean= 41.49 ms (p50= 41.60, p95= 42.15) | arm_MAE=0.531 deg | grip_MAE=0.255% | step0_arm_MAE=0.447 deg | intra_delta(med=0.11, p95=0.66, max=1.28) deg | vram=1193.2 MiB | finite=True
+  [DDIM d= 16] lat_mean= 80.11 ms (p50= 80.50, p95= 80.62) | arm_MAE=0.518 deg | grip_MAE=0.264% | step0_arm_MAE=0.426 deg | intra_delta(med=0.10, p95=0.67, max=1.16) deg | vram=1193.2 MiB | finite=True
+    pred_min=[-37.87, 5.92, -37.0, 62.38, 7.41, 1.2] | pred_max=[-27.03, 33.35, 9.05, 89.46, 59.28, 34.13]
+  [DDIM d= 32] lat_mean=158.08 ms (p50=158.69, p95=159.71) | arm_MAE=0.520 deg | grip_MAE=0.278% | step0_arm_MAE=0.425 deg | intra_delta(med=0.10, p95=0.69, max=1.13) deg | vram=1193.2 MiB | finite=True
+  [DDPM d=100] lat_mean=489.83 ms (p50=489.87, p95=490.26) | arm_MAE=0.518 deg | grip_MAE=0.754% | step0_arm_MAE=0.377 deg | intra_delta(med=0.10, p95=0.59, max=1.14) deg | vram=1193.2 MiB | finite=True
+
+=== SEQUENTIAL SELECT_ACTION ROLLOUT SIMULATION (ep10, 64 frames, DDIM d=16) ===
+  [n_action_steps=32] refills=[0, 32] | arm_MAE=0.590 deg | grip_MAE=0.048% | step_delta(med=0.24, p95=0.82, max=1.43) deg | seam_max_jumps=[1.43] | finite=True
+  [n_action_steps=16] refills=[0, 16, 32, 48] | arm_MAE=0.675 deg | grip_MAE=0.041% | step_delta(med=0.26, p95=0.84, max=1.87) deg | seam_max_jumps=[1.87, 1.31, 1.43] | finite=True
+
+=== ROLLOUT CLI DRY-PARSE CHECK ===
+  CLI_PARSE_OK type=diffusion inference=sync n_action_steps=32 num_inference_steps=4 scheduler=DDIM display=rerun return_home=True mrt=5.0
+  CLI_PARSE_OK type=diffusion inference=sync n_action_steps=32 num_inference_steps=8 scheduler=DDIM display=rerun return_home=True mrt=5.0
+  CLI_PARSE_OK type=diffusion inference=sync n_action_steps=32 num_inference_steps=16 scheduler=DDIM display=rerun return_home=True mrt=5.0
+  CLI_PARSE_OK type=diffusion inference=sync n_action_steps=16 num_inference_steps=16 scheduler=DDIM display=rerun return_home=True mrt=5.0
+
+=== SAVED CONFIG KEY SUMMARY (035000/pretrained_model/config.json) ===
+  type: diffusion
+  n_obs_steps: 2
+  horizon: 64
+  n_action_steps: 32
+  vision_backbone: resnet18
+  pretrained_backbone_weights: ResNet18_Weights.IMAGENET1K_V1
+  resize_shape: [240, 320]
+  crop_ratio: 1.0
+  crop_shape: None
+  use_separate_rgb_encoder_per_camera: True
+  use_group_norm: False
+  do_mask_loss_for_padding: True
+  noise_scheduler_type: DDIM
+  num_train_timesteps: 100
+  num_inference_steps: 16
+  beta_schedule: squaredcos_cap_v2
+  prediction_type: epsilon
+  clip_sample: True
+  clip_sample_range: 1.0
+  down_dims: [512, 1024, 2048]
+
+FINAL_DIFFUSION_VERIFICATION_PASSED
+=== CHECKPOINT & DISK SUMMARY ===
+1.1G	/home/ubuntu/dgy/outputs/train/diffusion_so101_pick_place_50/checkpoints/035000/pretrained_model
+12G	/home/ubuntu/dgy/outputs/train/diffusion_so101_pick_place_50
+文件系统        大小  已用  可用 已用% 挂载点
+/dev/nvme0n1p2  1.9T  1.3T  502G   72% /

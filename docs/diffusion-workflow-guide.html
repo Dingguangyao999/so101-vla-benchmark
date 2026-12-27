@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>SO-101 · Diffusion Policy（35k 步）训练与部署记录</title>
+  <style>
+    body { max-width: 72rem; margin: 2.5rem auto; padding: 0 1.25rem; font: 15px/1.65 system-ui, sans-serif; }
+    h1, h2, h3 { line-height: 1.3; }
+    h2 { margin-top: 2.2rem; border-bottom: 1px solid #8884; padding-bottom: .35rem; }
+    table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 13.5px; }
+    th, td { border: 1px solid #8886; padding: 7px 9px; text-align: left; vertical-align: top; }
+    th { background: #8882; }
+    pre { padding: 1rem; overflow: auto; border: 1px solid #8886; border-radius: .5rem; background: #8881; font-size: 13px; }
+    code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .badge { display: inline-block; padding: 1px 6px; border-radius: 4px; background: #2b7a7833; font-weight: 600; }
+  </style>
+</head>
+<body>
+<main>
+  <h1>SO-101 · Diffusion Policy（35k 步）训练与部署记录</h1>
+  <p>2026-12-24 至 2026-12-27。在同一套 50 条 SO-101 双摄抓放海绵示教数据（<code>dgy/soarm_pick_place_20261201_155013</code>，<code>33,947</code> 帧，<code>30 FPS</code>）上，使用严格隔离的新虚拟环境（<code>/home/ubuntu/dgy/cache/diffusion-soarm-env</code>）与独立输出目录（<code>diffusion_so101_pick_place_50</code>）完成 <strong>35,000 步、batch_size=32（1,120,000 样本 ≈ 32.99 epochs）</strong> Diffusion Policy 训练，总耗时 <code>7 小时 35 分 42 秒</code>，退出码 <code>0</code>。ACT、GR00T N1.5、π0.5 v1 与 π0.5 Opt-v2 目录及 <code>soarm</code> / <code>pi05-soarm-env</code> / <code>gr00t</code> 环境均完整保留未改动。</p>
+  <p>
+    <a href="/home/ubuntu/dgy/logs/diffusion-so101/smoke-train.log">冒烟训练日志</a> ·
+    <a href="/home/ubuntu/dgy/logs/diffusion-so101/run_train.sh">正式训练脚本</a> ·
+    <a href="/home/ubuntu/dgy/logs/diffusion-so101/train.log">正式 35k 训练日志</a> ·
+    <a href="/home/ubuntu/dgy/logs/diffusion-so101/final-inference-check.log">离线演进与 DDIM 步数扫描日志</a>
+  </p>
+
+  <h2>1. 隔离环境与核心配置设计</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>配置项</th>
+        <th>取值</th>
+        <th>设计原因</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><b>隔离虚拟环境</b></td>
+        <td><code>/home/ubuntu/dgy/cache/diffusion-soarm-env</code></td>
+        <td>复用 <code>soarm</code>（<code>--system-site-packages</code>），仅增量安装 <code>diffusers==0.39.0</code> 与 <code>regex==2026.12.23</code>，保持 <code>soarm</code> / <code>pi05-soarm-env</code> / <code>gr00t</code> 零污染。</td>
+      </tr>
+      <tr>
+        <td><b>视觉编码器与分辨率</b></td>
+        <td><code>resnet18</code>（ImageNet 预训练）、<code>use_separate_rgb_encoder_per_camera=true</code>、<code>resize_shape=[240, 320]</code>、<code>crop_ratio=1.0</code>（<code>crop_shape=null</code>）</td>
+        <td>保持 4:3 比例不畸变，关闭随机裁切防止海绵或纸盒被截断；双路相机独立编码并配合 SpatialSoftmax（32 关键点）。</td>
+      </tr>
+      <tr>
+        <td><b>观测与动作窗口</b></td>
+        <td><code>n_obs_steps=2</code>、<code>horizon=64</code>（2.13 s）、<code>n_action_steps=32</code>（1.07 s）、<code>do_mask_loss_for_padding=true</code></td>
+        <td>兼顾速度/位置历史与多模态轨迹连贯性；屏蔽回合末尾复制填充帧的损失。</td>
+      </tr>
+      <tr>
+        <td><b>噪声调度与推理</b></td>
+        <td><code>DDIM</code>、<code>num_train_timesteps=100</code>、默认 <code>num_inference_steps=16</code>、<code>beta_schedule=squaredcos_cap_v2</code>、<code>prediction_type=epsilon</code>、<code>clip_sample=true</code>（<code>[-1, 1]</code>）</td>
+        <td>相比 100 步 DDPM 提速 6×–22×，且支持真机时按延迟预算灵活切换 <code>d=4 / 8 / 16</code>。</td>
+      </tr>
+      <tr>
+        <td><b>保真光度图像增强</b></td>
+        <td>5 项光度增强（<code>brightness</code> / <code>contrast</code> / <code>saturation</code> / <code>hue</code> / <code>sharpness</code>，每次最多随机叠加 3 项，无 <code>RandomAffine</code>）</td>
+        <td>沿用 π0.5 Opt-v2 验证过的方案，增强光照鲁棒性同时保持像素到关节坐标的几何对应关系不变。</td>
+      </tr>
+      <tr>
+        <td><b>网络规模与解码</b></td>
+        <td><code>down_dims=[512, 1024, 2048]</code>、总参数 <code>277.8M</code>（全参可训）、<code>--dataset.video_backend=pyav</code></td>
+        <td>适配 AV1 视频数据集；稳态训练显存仅 <code>9.14 GB</code>，推理峰值显存仅 <code>1.17 GiB</code>。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>2. 35,000 步正式训练与收敛曲线</h2>
+  <ul>
+    <li><b>起止与耗时</b>：<code>2026-12-24 17:04:26</code> 启动 → <code>2026-12-25 00:40:13</code> 结束，总耗时 <strong><code>7 小时 35 分 42 秒</code></strong>，退出码 <code>0</code>。</li>
+    <li><b>吞吐与显存</b>：<code>batch_size=32</code>、<code>num_workers=4</code>，稳态中位 <code>0.780 s/step</code>（均值 <code>0.781 s/step</code>，其中 AV1 <code>pyav</code> 数据加载约 <code>0.640 s</code>，GPU 更新约 <code>0.138 s</code>），稳态显存 <strong><code>9.14 GB</code></strong>。</li>
+    <li><b>Loss 收敛曲线</b>（共 175 条日志，每 200 步记录）：
+      <ul>
+        <li><code>step 200</code>（<code>0.19 epoch</code>）：<code>loss=0.505</code>（<code>grdn=3.827</code>, <code>lr=2.0e-5</code>）</li>
+        <li><code>step 1,000</code>（<code>0.94 epoch</code>）：<code>loss=0.023</code>（<code>grdn=0.720</code>, <code>lr=1.0e-4</code>）</li>
+        <li><code>step 5,000</code>（<code>4.71 epoch</code>）：<code>loss=0.012</code>（<code>grdn=0.284</code>, <code>lr=9.6e-5</code>）</li>
+        <li><code>step 10,000</code>（<code>9.43 epoch</code>）：<code>loss=0.009</code>（<code>grdn=0.190</code>, <code>lr=8.3e-5</code>）</li>
+        <li><code>step 20,000</code>（<code>18.85 epoch</code>）：<code>loss=0.005</code>（<code>grdn=0.131</code>, <code>lr=4.0e-5</code>）</li>
+        <li><code>step 30,000</code>（<code>28.28 epoch</code>）：<code>loss=0.003</code>（<code>grdn=0.098</code>, <code>lr=5.3e-6</code>）</li>
+        <li><code>step 35,000</code>（<code>32.99 epoch</code>）：<strong><code>loss=0.002</code></strong>（<code>grdn=0.075</code>, <code>lr=2.7e-9</code>）</li>
+      </ul>
+    </li>
+    <li><b>统计摘要</b>：全程均值 Loss <code>0.0104</code>，末 10 次均值 <strong><code>0.0027</code></strong>，最低单次 <code>0.0020</code>。</li>
+    <li><b>磁盘与断点</b>：<code>/home/ubuntu/dgy/outputs/train/diffusion_so101_pick_place_50</code> 总计 <strong><code>12G</code></strong>，包含 <code>010000 / 020000 / 030000 / 035000</code> 四个断点（每个约 <code>3.2G</code>，<code>last -&gt; 035000</code>；单独 <code>pretrained_model</code> 仅 <strong><code>1.1G</code></strong>），根分区剩余 <code>502G</code>。</li>
+  </ul>
+
+  <h2>3. 离线验收：断点演进与 DDIM / DDPM 步数扫描</h2>
+  <p>评估协议：从 6 条跨分布示教回合（<code>ep0, ep10, ep20, ep30, ep40, ep49</code>）约 45% 位置各取连续 2 帧输入（<code>n_obs_steps=2</code>），固定随机种子 <code>42</code> 预测 32 步动作块，对比示教真实轨迹计算 5 关节手臂 MAE（<code>°</code>）、夹爪 MAE（<code>%</code>）、首步手臂 MAE（<code>°</code>）与块内相邻步跃变（<code>intra_delta</code>）。完整输出见 <a href="/home/ubuntu/dgy/logs/diffusion-so101/final-inference-check.log">final-inference-check.log</a>。</p>
+
+  <h3>3.1 断点演进（固定 <code>DDIM</code>, <code>num_inference_steps=16</code>）</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>断点</th>
+        <th>单块延迟（mean / p50）</th>
+        <th>手臂 MAE（32 步）</th>
+        <th>夹爪 MAE（32 步）</th>
+        <th>首步手臂 MAE</th>
+        <th>块内步差 med / p95 / max</th>
+        <th>峰值显存</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>010000</code></td>
+        <td><code>79.90 / 79.99 ms</code></td>
+        <td><code>2.265°</code></td>
+        <td><code>2.168%</code></td>
+        <td><code>2.194°</code></td>
+        <td><code>0.20 / 0.86 / 2.89°</code></td>
+        <td><code>1,190.5 MiB</code></td>
+      </tr>
+      <tr>
+        <td><code>020000</code></td>
+        <td><code>80.31 / 80.64 ms</code></td>
+        <td><code>1.151°</code></td>
+        <td><code>0.660%</code></td>
+        <td><code>1.104°</code></td>
+        <td><code>0.14 / 0.70 / 1.27°</code></td>
+        <td><code>1,193.2 MiB</code></td>
+      </tr>
+      <tr>
+        <td><code>030000</code></td>
+        <td><code>80.04 / 80.27 ms</code></td>
+        <td><code>0.631°</code></td>
+        <td><code>0.493%</code></td>
+        <td><code>0.539°</code></td>
+        <td><code>0.11 / 0.69 / 1.34°</code></td>
+        <td><code>1,193.2 MiB</code></td>
+      </tr>
+      <tr>
+        <td><b><code>035000</code>（<code>last</code>）</b></td>
+        <td><code>80.39 / 80.44 ms</code></td>
+        <td><strong><code>0.518°</code></strong></td>
+        <td><strong><code>0.264%</code></strong></td>
+        <td><strong><code>0.426°</code></strong></td>
+        <td><code>0.10 / 0.67 / 1.16°</code></td>
+        <td><code>1,193.2 MiB</code></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>3.2 调度器与去噪步数扫描（<code>035000</code>）</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>调度器 / 步数</th>
+        <th>单块延迟 mean（p50 / p95）</th>
+        <th>手臂 MAE</th>
+        <th>夹爪 MAE</th>
+        <th>首步手臂 MAE</th>
+        <th>块内步差 med / p95 / max</th>
+        <th>建议场景</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="badge">DDIM d=4</span></td>
+        <td><strong><code>22.43 ms</code></strong>（<code>22.40 / 22.95</code>）</td>
+        <td><code>0.576°</code></td>
+        <td><code>0.276%</code></td>
+        <td><code>0.539°</code></td>
+        <td><code>0.13 / 0.74 / 1.74°</code></td>
+        <td><b>首选真机实时档</b>：低于 30 Hz 单帧预算（<code>33.3 ms</code>），同步模式下理论零掉帧，精度仅比 <code>d=16</code> 差 <code>0.058°</code>。</td>
+      </tr>
+      <tr>
+        <td><code>DDIM d=8</code></td>
+        <td><code>41.49 ms</code>（<code>41.60 / 42.15</code>）</td>
+        <td><code>0.531°</code></td>
+        <td><strong><code>0.255%</code></strong></td>
+        <td><code>0.447°</code></td>
+        <td><code>0.11 / 0.66 / 1.28°</code></td>
+        <td>均衡档：夹爪误差最低，每 32 步仅多约 <code>8 ms</code>。</td>
+      </tr>
+      <tr>
+        <td><code>DDIM d=16</code>（训练默认）</td>
+        <td><code>80.11 ms</code>（<code>80.50 / 80.62</code>）</td>
+        <td><strong><code>0.518°</code></strong></td>
+        <td><code>0.264%</code></td>
+        <td><code>0.426°</code></td>
+        <td><code>0.10 / 0.67 / 1.16°</code></td>
+        <td>高精度档：块内最平滑，适合对比测试。</td>
+      </tr>
+      <tr>
+        <td><code>DDIM d=32</code></td>
+        <td><code>158.08 ms</code>（<code>158.69 / 159.71</code>）</td>
+        <td><code>0.520°</code></td>
+        <td><code>0.278%</code></td>
+        <td><code>0.425°</code></td>
+        <td><code>0.10 / 0.69 / 1.13°</code></td>
+        <td>收益饱和（比 <code>d=16</code> 慢 2× 无精度提升），不推荐。</td>
+      </tr>
+      <tr>
+        <td><code>DDPM d=100</code></td>
+        <td><code>489.83 ms</code>（<code>489.87 / 490.26</code>）</td>
+        <td><code>0.518°</code></td>
+        <td><code>0.754%</code></td>
+        <td><code>0.377°</code></td>
+        <td><code>0.10 / 0.59 / 1.14°</code></td>
+        <td>过慢（比 <code>DDIM d=4</code> 慢 21.8×）且夹爪误差变差，不推荐。</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3>3.3 连续 64 帧滚动仿真（<code>ep10</code>，<code>DDIM d=16</code>）</h3>
+  <ul>
+    <li><b><code>n_action_steps=32</code></b>（重推点 <code>[0, 32]</code>）：手臂 MAE <strong><code>0.590°</code></strong>，夹爪 MAE <code>0.048%</code>，步差 <code>med=0.24 / p95=0.82 / max=1.43°</code>，块接缝最大跃变 <strong><code>1.43°</code></strong>。</li>
+    <li><b><code>n_action_steps=16</code></b>（重推点 <code>[0, 16, 32, 48]</code>）：手臂 MAE <code>0.675°</code>，夹爪 MAE <code>0.041%</code>，步差 <code>med=0.26 / p95=0.84 / max=1.87°</code>，块接缝最大跃变 <code>[1.87, 1.31, 1.43]°</code>。</li>
+    <li>结论：推荐优先使用 <strong><code>--policy.n_action_steps=32</code></strong>，换块次数减半、误差更低、接缝更平顺。</li>
+  </ul>
+
+  <h2>4. 正式训练复现命令（已执行）</h2>
+  <p>完整可执行脚本保存在 <a href="/home/ubuntu/dgy/logs/diffusion-so101/run_train.sh">run_train.sh</a>：</p>
+  <pre><code>cd /home/ubuntu/dgy/soarm-lerobot
+TFS_JSON='{"brightness": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"brightness": [0.8, 1.2]}}, "contrast": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"contrast": [0.8, 1.2]}}, "saturation": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"saturation": [0.6, 1.4]}}, "hue": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"hue": [-0.04, 0.04]}}, "sharpness": {"weight": 1.0, "type": "SharpnessJitter", "kwargs": {"sharpness": [0.6, 1.4]}}}'
+
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
+/home/ubuntu/dgy/cache/diffusion-soarm-env/bin/python -u -m lerobot.scripts.lerobot_train \
+  --dataset.repo_id=dgy/soarm_pick_place_20261201_155013 \
+  --dataset.root=/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013 \
+  --dataset.video_backend=pyav \
+  --dataset.image_transforms.enable=true \
+  --dataset.image_transforms.backend=dataloader \
+  --dataset.image_transforms.max_num_transforms=3 \
+  --dataset.image_transforms.random_order=true \
+  --dataset.image_transforms.tfs="$TFS_JSON" \
+  --policy.type=diffusion \
+  --policy.device=cuda \
+  --policy.vision_backbone=resnet18 \
+  --policy.pretrained_backbone_weights=ResNet18_Weights.IMAGENET1K_V1 \
+  --policy.use_separate_rgb_encoder_per_camera=true \
+  --policy.use_group_norm=false \
+  --policy.resize_shape='[240,320]' \
+  --policy.crop_ratio=1.0 \
+  --policy.n_obs_steps=2 \
+  --policy.horizon=64 \
+  --policy.n_action_steps=32 \
+  --policy.do_mask_loss_for_padding=true \
+  --policy.noise_scheduler_type=DDIM \
+  --policy.num_train_timesteps=100 \
+  --policy.num_inference_steps=16 \
+  --policy.beta_schedule=squaredcos_cap_v2 \
+  --policy.prediction_type=epsilon \
+  --policy.clip_sample=true \
+  --policy.clip_sample_range=1.0 \
+  --policy.push_to_hub=false \
+  --output_dir=/home/ubuntu/dgy/outputs/train/diffusion_so101_pick_place_50 \
+  --job_name=diffusion_so101_pick_place_50 \
+  --steps=35000 \
+  --batch_size=32 \
+  --num_workers=4 \
+  --log_freq=200 \
+  --save_checkpoint=true \
+  --save_freq=10000 \
+  --env_eval_freq=0 \
+  --trackio.enable=false \
+  --seed=1000</code></pre>
+
+  <h2>5. SO-101 真机推理命令（直接复制粘贴）</h2>
+  <p>以下参数组合已通过 <code>lerobot.scripts.lerobot_rollout</code> 解析验证（<code>CLI_PARSE_OK</code>）。接回机械臂与双路相机后，请先确认串口与视频设备路径一致；默认推荐 <code>DDIM d=4</code>（<code>22.4 ms</code> 零掉帧）+ <code>n_action_steps=32</code>，也可改为 <code>--policy.num_inference_steps=8</code> 或 <code>16</code> 做同台对比。</p>
+  <pre><code>cd /home/ubuntu/dgy/soarm-lerobot &amp;&amp; \
+PATH="/home/ubuntu/miniconda3/envs/soarm/bin:$PATH" \
+HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
+/home/ubuntu/dgy/cache/diffusion-soarm-env/bin/python -u -m lerobot.scripts.lerobot_rollout \
+  --strategy.type=base \
+  --inference.type=sync \
+  --policy.path=/home/ubuntu/dgy/outputs/train/diffusion_so101_pick_place_50/checkpoints/last/pretrained_model \
+  --policy.n_action_steps=32 \
+  --policy.num_inference_steps=4 \
+  --device=cuda \
+  --robot.type=so101_follower \
+  --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00 \
+  --robot.id=soarm_follower-dgy \
+  --robot.hold_position_on_connect=true \
+  --robot.disable_torque_on_disconnect=false \
+  --robot.max_relative_target=5 \
+  --robot.cameras='{
+    external: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG},
+    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG}
+  }' \
+  --fps=30 --duration=35 --interactive=true \
+  --return_to_initial_position=true \
+  --display_data=true --display_mode=rerun --display_port=9877 --play_sounds=false</code></pre>
+  <p><small>安全提示：保留 <code>hold_position_on_connect=true</code>、<code>disable_torque_on_disconnect=false</code> 与 <code>return_to_initial_position=true</code>；运行中不要使用 <code>lerobot_rollout | tee</code>（会导致 Rerun 子进程继承 stdout 而挂起）。</small></p>
+</main>
+</body>
+</html>

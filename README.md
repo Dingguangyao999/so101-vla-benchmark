@@ -1,6 +1,6 @@
-# SO-101 VLA Pick-and-Place Benchmark (`ACT` / `GR00T N1.5` / `π0.5`)
+# SO-101 VLA Pick-and-Place Benchmark (`ACT` / `GR00T N1.5` / `π0.5` / `Diffusion Policy`)
 
-SO-101 双摄桌面抓放任务上对 **ACT**、**GR00T N1.5** 与 **π0.5（初版 v1 & 治本优化版 Opt-v2）** 的完整训练配置、真机参数扫描、同台对照实测与部署指南。
+SO-101 双摄桌面抓放任务上对 **ACT**、**GR00T N1.5**、**π0.5（初版 v1 & 治本优化版 Opt-v2）** 与 **Diffusion Policy** 的完整训练配置、真机参数扫描、同台对照实测与部署指南。
 
 ![SO-101 桌面抓放示教俯视示意（ep0 / ep1 首帧）](assets/dataset_setup_ep0_ep1.jpg)
 
@@ -20,7 +20,7 @@ SO-101 双摄桌面抓放任务上对 **ACT**、**GR00T N1.5** 与 **π0.5（初
 
 ---
 
-## 2. 四版本模型实测总对比
+## 2. 五版本模型实测总对比
 
 | 模型版本 | 训练配置与收敛 | 最优真机推理参数 | 速度 / 精度 / 显存 | 真机效果与状态 |
 |---|---|---|---|---|
@@ -28,6 +28,7 @@ SO-101 双摄桌面抓放任务上对 **ACT**、**GR00T N1.5** 与 **π0.5（初
 | **GR00T N1.5**<br>（`chunk=16`） | `10k` 步（`33m 37s`）、均值 Loss `0.0610` | `--trial-horizons 16 --denoising-steps 4`<br>`--max-relative-target 6`<br>`--arm-smoothing 0.30 --arm-step-limit 0.90 --arm-acceleration-limit 0.25 --timeout 50` | 推理中位 `50.5–50.9 ms`；实测单步变化 `P95=0.62°–0.88°`、滞后 `1.50°–2.46°`、GPU 总占 `~7.62 GiB` | 完整走出「张爪（`40.7%–50.1%`）→ 合爪 → 移至盒上方 → 松爪」节拍，5/5 次长行程自动回位通过；近期碰推海绵未入盒 |
 | **π0.5 初版（v1）**<br>（`chunk_size=50`） | `5k` 步、`bs=4`（仅 `0.59` epoch）、全参 `4.14B`、`1h 45m 52s`、末 10 均 Loss `0.0116` | `--inference.type=rtc --inference.rtc.mode=guided`<br>`execution_horizon=10`、`queue_threshold=25`、`max_guidance_weight=10.0`、`EXP`<br>`num_inference_steps=5`、`interpolation_multiplier=2`、`max_relative_target=6` | 离线 6 帧（`d=5`）：`90.6 ms`、手臂 MAE `2.568°` / 夹爪 `0.958%`；真机 `29.94/59.88 Hz`、`0` 超预算、`starved 0`、往返 `136–153 ms`、显存 `~12.8 GiB` | `RTC guided` 流畅度完胜 `sync n=45`（掉频至 `27.38 Hz`、`172` 次限幅）；因训练不足未入盒 |
 | **π0.5 优化版（Opt-v2）**<br>（`chunk_size=50`） | `10k` 步、`bs=8`（**`2.36` epochs**）、**冻结视觉塔**（`3.73B/4.14B`）、**纯光度增强**、`rtc_training_max_delay=10`、`5h 49m 42s`、末 10 均 Loss **`0.0080`** | `--inference.type=rtc --inference.rtc.mode=trained`（极速）或 `guided`（最平顺接缝）<br>`execution_horizon=10`、`queue_threshold=25`、`num_inference_steps=5`、`interpolation_multiplier=2`、`max_relative_target=6` | 离线 6 帧（`d=5`）：**手臂 MAE `1.918°`（-25.3%）、夹爪 `0.689%`（-28.1%）**；3 中间帧 **手臂 `1.297°`（-30.6%）、夹爪 `0.728%`（-20.9%）**；`trained` RTC **`87.8–89.4 ms`** / `guided` `101.3 ms` | 已完成离线 A/B 验收与全链路真机启动校验（加载 `8.8G` 权重固定需约 `60s`），待接回硬件开展抓放实测 |
+| **Diffusion Policy**<br>（`horizon=64, n_act=32`） | `35k` 步、`bs=32`（**`32.99` epochs**）、双摄独立 `ResNet18`（`277.8M`）、`resize=[240,320]`、**纯光度增强**、`do_mask_loss_for_padding=true`、`7h 35m 42s`、末 10 均 Loss **`0.0027`**（最低 `0.002`） | `--inference.type=sync`<br>`--policy.n_action_steps=32`<br>`--policy.num_inference_steps=4`（`DDIM` 实时档）或 `8 / 16`（高精度档）<br>`--robot.max_relative_target=5` | 离线 6 回合（`035000`）：`DDIM d=4` **`22.43 ms`** / 手臂 MAE **`0.576°`** / 夹爪 `0.276%`；`d=8` `41.49 ms` / `0.531°` / `0.255%`；`d=16` `80.11 ms` / **`0.518°`** / `0.264%`；峰值显存仅 **`1.17 GiB`** | 已完成断点演进（`10k→35k` MAE `2.265°→0.518°`）、DDIM/DDPM 步数扫描、64 帧滚动接缝校验（最大跳变 `1.43°`）与 `lerobot_rollout` 解析校验，待接回硬件实测 |
 
 ---
 
@@ -40,7 +41,8 @@ SO-101 双摄桌面抓放任务上对 **ACT**、**GR00T N1.5** 与 **π0.5（初
    - 开启 5 项纯光度增强（亮度/对比度/饱和度/色调/锐度），刻意关闭 `RandomAffine` 防止像素-关节坐标错位；
    - 开启 `rtc_training_max_delay=10`，解锁原生低延迟 `--inference.rtc.mode=trained`（`89.4 ms` vs `guided` `101.3 ms`；若追求更平顺接缝，`guided` 仍可用且接缝跃变仅 `1.462°`）；
    - 扩充为 `bs=8 × 10,000` 步（`2.36` epochs）并完整走完余弦退火。
-4. **安全参数**：统一启用 `--robot.hold_position_on_connect=true`、`--robot.disable_torque_on_disconnect=false`（退出不断电失矩）与 `--return_to_initial_position=true`。
+4. **Diffusion Policy**：`resize_shape=[240, 320]`（`crop_ratio=1.0`，避免随机裁切丢目标）+ `do_mask_loss_for_padding=true` + 5 项纯光度增强，在 `35k` 步（`32.99` epochs）后 6 回合离线手臂 MAE 持续从 `2.265°`（10k）降至 `0.518°`（35k）。推理端 `DDIM d=4` 仅 **`22.43 ms`**（低于 30 Hz 单帧预算，较 `DDPM 100` 步快 `21.8×`）且精度损失仅 `0.058°`；`n_action_steps=32` 在 64 帧滚动仿真中比 `16` 误差更低（`0.590°` vs `0.675°`）、块接缝最大跃变仅 `1.43°`。
+5. **安全参数**：统一启用 `--robot.hold_position_on_connect=true`、`--robot.disable_torque_on_disconnect=false`（退出不断电失矩）与 `--return_to_initial_position=true`。
 
 ---
 
@@ -80,9 +82,10 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
   --display_data=true --display_mode=rerun --display_port=9877 --play_sounds=false
 ```
 
-### 4.3 ACT 与 GR00T N1.5 最优命令
+### 4.3 ACT、GR00T N1.5 与 Diffusion Policy 最优命令
 - **ACT**：见 [docs/act-workflow-guide.html](docs/act-workflow-guide.html)（`--inference.type=sync --policy.n_action_steps=60 --robot.max_relative_target=5`）
 - **GR00T N1.5**：见 [docs/gr00t-n15-workflow-guide.html](docs/gr00t-n15-workflow-guide.html)（服务端 `scripts/inference_service.py --denoising-steps 4`，客户端 `scripts/gr00t_so101_client.py --trial-horizons 16 --max-relative-target 6 --arm-smoothing 0.30 --arm-step-limit 0.90 --arm-acceleration-limit 0.25 --timeout 50`）
+- **Diffusion Policy**：见 [docs/diffusion-workflow-guide.html](docs/diffusion-workflow-guide.html)（独立环境 `diffusion-soarm-env`，`--inference.type=sync --policy.n_action_steps=32 --policy.num_inference_steps=4 --robot.max_relative_target=5`）
 
 ---
 
@@ -103,7 +106,8 @@ so101-vla-benchmark/
 │   ├── act/{config,train_config}.json
 │   ├── gr00t-n15/config.json
 │   ├── pi05-v1/{config,train_config}.json
-│   └── pi05-opt-v2/{config,train_config}.json
+│   ├── pi05-opt-v2/{config,train_config}.json
+│   └── diffusion/{config,train_config}.json
 ├── patches/
 │   ├── UPSTREAM.md                      # 上游仓库版本与补丁说明
 │   └── soarm-lerobot-modifications.patch
@@ -112,10 +116,12 @@ so101-vla-benchmark/
 │   ├── act-workflow-guide.html
 │   ├── gr00t-n15-workflow-guide.html
 │   ├── pi05-v1-workflow-guide.html
-│   └── pi05-opt-v2-workflow-guide.html
+│   ├── pi05-opt-v2-workflow-guide.html
+│   └── diffusion-workflow-guide.html
 └── logs/                                # 精选轻量离线核验与真机对比日志（按模型隔离）
     ├── act/
     ├── gr00t-n15/
     ├── pi05-v1/
-    └── pi05-opt-v2/
+    ├── pi05-opt-v2/
+    └── diffusion/
 ```
