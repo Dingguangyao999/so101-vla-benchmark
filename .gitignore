@@ -15,7 +15,6 @@ outputs/
 *.parquet
 *.jsonl
 datasets/
-tests/dgytestsshuju/
 
 # Local caches, logs, and Python artifacts
 cache/

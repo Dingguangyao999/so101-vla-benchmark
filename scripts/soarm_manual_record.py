@@ -12,7 +12,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-"""Keyboard controls for manual SO-ARM episodes and an operator-selected home pose."""
+"""LeRobot manual recording adapted for SO-ARM keyboard, Home, and disconnect controls."""
 
 import logging
 import sys
@@ -71,7 +71,7 @@ def disconnect_follower(robot: SOFollower) -> None:
             if camera.is_connected:
                 cleanup.callback(camera.disconnect)
         if robot.bus.is_connected:
-            cleanup.callback(robot.bus.disconnect, disable_torque=True)
+            cleanup.callback(robot.bus.disconnect, disable_torque=robot.config.disable_torque_on_disconnect)
 
 
 class ManualSOArmRecording:

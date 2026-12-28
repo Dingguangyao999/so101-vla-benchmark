@@ -1,7 +1,7 @@
 The PI05 model is a direct port of the OpenPI implementation. 
 This implementation follows the original OpenPI structure for compatibility. 
 Original implementation: https://github.com/Physical-Intelligence/openpi
-Loading model from: /home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50/checkpoints/last/pretrained_model
+Loading model from: /path/to/workspace/outputs/train/pi05_so101_pick_place_50/checkpoints/last/pretrained_model
 ✓ Loaded state dict from model.safetensors
 WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.embeddings.patch_embedding.bias
 WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.embeddings.patch_embedding.weight

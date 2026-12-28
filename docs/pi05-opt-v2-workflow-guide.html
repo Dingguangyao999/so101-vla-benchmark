@@ -21,10 +21,10 @@
   <h1>SO-101 · π0.5 治本优化版（Opt-v2）训练与部署记录</h1>
   <p>2026-12-03。针对初版 5,000 步全量微调（<code>pi05_so101_pick_place_50</code>）仅遍历 0.59 epoch、未开图像增强、全量解冻视觉塔以及只能使用推理期引导 RTC 的四个根因短板，在严格独立的新目录（<code>pi05_so101_pick_place_50_opt_v2</code>）完成 <strong>10,000 步、batch_size=8（80,000 样本 ≈ 2.36 epochs）</strong> 优化微调，总耗时 <code>5 小时 49 分 42 秒</code>。ACT、GR00T N1.5 与初版 v1 π0.5 目录均完整保留未改动。</p>
   <p>
-    <a href="/home/ubuntu/dgy/logs/pi05-so101-opt-v2/smoke-train.log">冒烟训练日志</a> ·
-    <a href="/home/ubuntu/dgy/logs/pi05-so101-opt-v2/smoke-inference-check.log">冒烟重载与 trained-RTC 校验日志</a> ·
-    <a href="/home/ubuntu/dgy/logs/pi05-so101-opt-v2/train.log">正式 10k 训练日志</a> ·
-    <a href="/home/ubuntu/dgy/logs/pi05-so101-opt-v2/final-inference-check.log">离线 A/B 与 RTC 验证日志</a>
+    冒烟训练日志 <code>smoke-train.log</code>（本地完整文件，未入库） ·
+    <a href="../logs/pi05-opt-v2/smoke-inference-check.log">冒烟重载与 trained-RTC 校验日志</a> ·
+    正式 10k 训练日志 <code>train.log</code>（本地完整文件，未入库） ·
+    <a href="../logs/pi05-opt-v2/final-inference-check.log">离线 A/B 与 RTC 验证日志</a>
   </p>
 
   <h2>1. 相对初版（v1）的四项治本改动</h2>
@@ -73,21 +73,21 @@
         <li>总时长：<code>5 小时 49 分 42 秒</code>（稳态 <code>2.01–2.02 s/step</code>），退出码 <code>0</code>；</li>
         <li>Loss 收敛曲线：第 20 步 <code>0.1300</code>（<code>lr=8.6e-7</code>） → 第 100 步 <code>0.0480</code> → 第 500 步 <code>0.0260</code>（<code>2.5e-5</code>） → 第 2,500 步 <code>0.0140</code>（<code>0.59 epoch</code>） → 第 5,000 步 <code>0.0110</code>（<code>1.18 epoch</code>） → 第 7,500 步 <code>0.0090</code> → 第 10,000 步 <code>0.0090</code>（<code>2.36 epoch</code>，<code>lr=2.5e-6</code>）；</li>
         <li>全程均值 Loss：<code>0.0123</code>（v1 为 <code>0.0193</code>）；末 10 次均值：<strong><code>0.0080</code></strong>（v1 为 <code>0.0116</code>），最低单次 <code>0.0050</code>；</li>
-        <li>磁盘与断点：<code>/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2</code> 总计 <code>40G</code>，含 <code>checkpoints/005000</code>（<code>20G</code>）与 <code>checkpoints/010000</code>（<code>20G</code>，<code>last -&gt; 010000</code>），根分区剩余 <code>218G</code>。</li>
+        <li>磁盘与断点：<code>/path/to/workspace/outputs/train/pi05_so101_pick_place_50_opt_v2</code> 总计 <code>40G</code>，含 <code>checkpoints/005000</code>（<code>20G</code>）与 <code>checkpoints/010000</code>（<code>20G</code>，<code>last -&gt; 010000</code>），根分区剩余 <code>218G</code>。</li>
       </ul>
     </li>
   </ul>
 
   <h2>3. 正式训练复现命令（已执行）</h2>
-  <pre><code>cd /home/ubuntu/dgy/soarm-lerobot
-mkdir -p /home/ubuntu/dgy/logs/pi05-so101-opt-v2
+  <pre><code>cd /path/to/workspace/soarm-lerobot
+mkdir -p /path/to/workspace/logs/pi05-so101-opt-v2
 
 TFS_JSON='{"brightness": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"brightness": [0.8, 1.2]}}, "contrast": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"contrast": [0.8, 1.2]}}, "saturation": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"saturation": [0.6, 1.4]}}, "hue": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"hue": [-0.04, 0.04]}}, "sharpness": {"weight": 1.0, "type": "SharpnessJitter", "kwargs": {"sharpness": [0.6, 1.4]}}}'
 
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
-/home/ubuntu/dgy/cache/pi05-soarm-env/bin/python -u -m lerobot.scripts.lerobot_train \
-  --dataset.repo_id=dgy/soarm_pick_place_20261201_155013 \
-  --dataset.root=/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013 \
+/path/to/workspace/cache/pi05-soarm-env/bin/python -u -m lerobot.scripts.lerobot_train \
+  --dataset.repo_id=local/soarm_pick_place_20261201_155013 \
+  --dataset.root=/path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013 \
   --dataset.video_backend=pyav \
   --dataset.image_transforms.enable=true \
   --dataset.image_transforms.backend=dataloader \
@@ -95,7 +95,7 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
   --dataset.image_transforms.random_order=true \
   --dataset.image_transforms.tfs="$TFS_JSON" \
   --policy.type=pi05 \
-  --policy.pretrained_path=/home/ubuntu/dgy/cache/pretrained/lerobot/pi05_base \
+  --policy.pretrained_path=/path/to/workspace/cache/pretrained/lerobot/pi05_base \
   --policy.dtype=bfloat16 \
   --policy.device=cuda \
   --policy.empty_cameras=1 \
@@ -105,7 +105,7 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
   --policy.train_expert_only=false \
   --policy.rtc_training_max_delay=10 \
   --policy.push_to_hub=false \
-  --output_dir=/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2 \
+  --output_dir=/path/to/workspace/outputs/train/pi05_so101_pick_place_50_opt_v2 \
   --job_name=pi05_so101_pick_place_50_opt_v2 \
   --steps=10000 \
   --batch_size=8 \
@@ -116,7 +116,7 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
   --env_eval_freq=0 \
   --trackio.enable=false \
   --seed=1000 \
-  &gt;&gt; /home/ubuntu/dgy/logs/pi05-so101-opt-v2/train.log 2&gt;&amp;1</code></pre>
+  &gt;&gt; /path/to/workspace/logs/pi05-so101-opt-v2/train.log 2&gt;&amp;1</code></pre>
 
   <h2>4. 离线 A/B 评测与 RTC 模式对比（Opt-v2 vs 初版 v1）</h2>
   <table>
@@ -205,30 +205,30 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
 
   <h2>5. 推荐真机部署命令（已通过 CLI 参数校验）</h2>
   <p>以下为针对 Opt-v2 最终断点（<code>010000</code> / <code>last</code>）的真机运行命令，默认使用新解锁的原生低延迟 <code>--inference.rtc.mode=trained</code> 与 <code>--policy.num_inference_steps=5</code>。如需进一步压缩推理延迟，可加上 <code>--policy.compile_model=true</code>（也已通过 CLI 校验，首次连接需几十秒编译预热）。</p>
-  <pre><code>cd /home/ubuntu/dgy/soarm-lerobot
+  <pre><code>cd /path/to/workspace/soarm-lerobot
 
-PATH="/home/ubuntu/miniconda3/envs/soarm/bin:$PATH" \
+PATH="/path/to/miniconda3/envs/soarm/bin:$PATH" \
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
-/home/ubuntu/dgy/cache/pi05-soarm-env/bin/python -u -m lerobot.scripts.lerobot_rollout \
+/path/to/workspace/cache/pi05-soarm-env/bin/python -u -m lerobot.scripts.lerobot_rollout \
   --strategy.type=base \
   --inference.type=rtc \
   --inference.rtc.mode=trained \
   --inference.rtc.execution_horizon=10 \
   --inference.queue_threshold=25 \
-  --policy.path=/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/last/pretrained_model \
+  --policy.path=/path/to/workspace/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/last/pretrained_model \
   --policy.n_action_steps=50 \
   --policy.num_inference_steps=5 \
   --interpolation_multiplier=2 \
   --device=cuda \
   --robot.type=so101_follower \
-  --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00 \
-  --robot.id=soarm_follower-dgy \
+  --robot.port=&quot;/dev/serial/by-id/&lt;YOUR_FOLLOWER_SERIAL&gt;&quot; \
+  --robot.id=so101_follower \
   --robot.hold_position_on_connect=true \
   --robot.disable_torque_on_disconnect=false \
   --robot.max_relative_target=6 \
   --robot.cameras='{
-    external: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG},
-    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG}
+    external: {type: opencv, index_or_path: /dev/v4l/by-path/&lt;YOUR_EXTERNAL_CAM&gt;, width: 640, height: 480, fps: 30, fourcc: MJPG},
+    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/&lt;YOUR_WRIST_CAM&gt;, width: 640, height: 480, fps: 30, fourcc: MJPG}
   }' \
   --task="Pick up the object and place it at the target" \
   --fps=30 \

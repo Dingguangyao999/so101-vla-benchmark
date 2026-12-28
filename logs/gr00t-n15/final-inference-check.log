@@ -2,13 +2,13 @@
 Matched model-00001-of-00002.safetensors: 765 indexed tensors
 Matched model-00002-of-00002.safetensors: 134 indexed tensors
 Initialized dataset soarm_pick_place_20261201_155013_gr00t_n15_v21 with new_embodiment
-Model not found or avail in the huggingface hub. Loading from local path: /home/ubuntu/dgy/outputs/train/gr00t_n15_so101_pick_place_50/checkpoint-10000
-Loading pretrained dual brain from /home/ubuntu/dgy/outputs/train/gr00t_n15_so101_pick_place_50/checkpoint-10000
+Model not found or avail in the huggingface hub. Loading from local path: /path/to/workspace/outputs/train/gr00t_n15_so101_pick_place_50/checkpoint-10000
+Loading pretrained dual brain from /path/to/workspace/outputs/train/gr00t_n15_so101_pick_place_50/checkpoint-10000
 Tune backbone vision tower: True
 Tune backbone LLM: False
 Tune action head projector: True
 Tune action head DiT: True
-Model not found or avail in the huggingface hub. Loading from local path: /home/ubuntu/dgy/outputs/train/gr00t_n15_so101_pick_place_50/checkpoint-10000
+Model not found or avail in the huggingface hub. Loading from local path: /path/to/workspace/outputs/train/gr00t_n15_so101_pick_place_50/checkpoint-10000
 Tune backbone llm: False
 Tune backbone visual: True
 Total number of DiT parameters:  550386688

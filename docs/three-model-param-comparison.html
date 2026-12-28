@@ -20,6 +20,7 @@
 <body>
 <main>
   <h1>SO-101 三模型（ACT / GR00T N1.5 / π0.5）真机最优参数实测与原理解析</h1>
+  <aside role="note" style="margin:1rem 0;padding:1rem;border:2px solid #b45309;border-radius:8px;background:#fff7e6;color:#452704"><strong>报告范围</strong>　本页为初版三模型（ACT / GR00T N1.5 / π0.5 v1）同台实测对照。后续新增版本见 <a href="../README.md">README.md</a>、<a href="./pi05-opt-v2-workflow-guide.html">π0.5 Opt-v2 指南</a>和<a href="./diffusion-workflow-guide.html">Diffusion Policy（35k 步）指南</a>。</aside>
   <p>基于同一套 50 条 SO-101 双摄（<code>external</code> + <code>wrist</code>，<code>640×480@30fps</code>）抓放海绵数据集（<code>Pick up the object and place it at the target</code>），对三种不同范式策略模型完成真机参数对比实测（含 2026-12-03 同台复测 <b>Trial A–D</b> 与历史分项扫参记录）。所有真机测试结束均自动回位 Home 并保持全 6 轴带力矩（<code>Torque_Enable=1</code>）。</p>
 
   <h2>1. 三模型最优参数总览</h2>
@@ -41,7 +42,7 @@
       </tr>
       <tr>
         <td><b>GR00T N1.5</b><br><code>gr00t_n15_so101_pick_place_50/checkpoint-10000</code>（10k 步，<code>chunk=16</code>）</td>
-        <td><span class="badge">--trial-horizons 16</span><br><code>--denoising-steps 4</code><br><code>--max-relative-target 6</code><br><code>--arm-smoothing 0.30</code><br><code>--arm-step-limit 0.90</code><br><code>--arm-acceleration-limit 0.25</code><br><code>--timeout 50</code></td>
+        <td><b>服务端</b>：<code>--denoising-steps 4</code><br><b>客户端</b>：<span class="badge">--trial-horizons 16</span><br><code>--max-relative-target 6</code><br><code>--arm-smoothing 0.30</code><br><code>--arm-step-limit 0.90</code><br><code>--arm-acceleration-limit 0.25</code><br><code>--timeout 50</code></td>
         <td>中位推理延迟 <code>50.5 ms</code>（昨日 <code>50.9 ms</code>）<br>今日同台复测（50s / 1,344 步）：<br>单步实测变化 <code>P95=0.88°</code><br>均值跟踪滞后仅 <code>1.50°</code><br>服务端显存约 <code>5.7 GiB</code>（含底噪总 <code>7624 MiB</code>）</td>
         <td>完整走出「抓取区张爪（实测 <code>40.7%</code>）→ 闭合（<code>1.1%</code>）→ 搬运至盒上方（<code>pan -45.2°~-5.5°</code>）→ 盒上方松爪」，4/4 + 今日 1/1 长行程回位全部一次通过；今日复测触碰海绵但未抓入盒（见 <code>gr00t-n15/bench_gr00t_h16_mrt6_d4.log</code>）。</td>
       </tr>
@@ -73,7 +74,7 @@
         <td><code>29.94/59.88 Hz</code> · <code>0/1047 (0%)</code> · <code>starved 0</code><br>turnaround <code>219.3–247.2 ms</code></td>
         <td>运行限幅 <code>24</code>（含初始抬臂 18、夹爪 6），触碰并旋转海绵约 57°</td>
         <td>回位通过 · <code>31–36°C</code> · <code>torque=1</code></td>
-        <td><a href="../pi05-so101/trials/t1_rtc_h15_q20_i2_d10.log">t1_rtc_h15_q20_i2_d10.log</a></td>
+        <td><a href="../logs/pi05-v1/t1_rtc_h15_q20_i2_d10.log">t1_rtc_h15_q20_i2_d10.log</a></td>
       </tr>
       <tr>
         <td><b>π0.5 · Trial 2（扫参最优）</b></td>
@@ -81,7 +82,7 @@
         <td><code>29.94/59.88 Hz</code> · <code>0/1047 (0%)</code> · <code>starved 0</code><br>turnaround <code>136.9–152.6 ms</code></td>
         <td>运行限幅仅 <code>2</code>（抓取段 0 限幅），将海绵扶正至近竖直</td>
         <td>回位通过 · <code>32–36°C</code> · <code>torque=1</code></td>
-        <td><a href="../pi05-so101/trials/t2_rtc_h10_q25_i2_d5.log">t2_rtc_h10_q25_i2_d5.log</a></td>
+        <td><a href="../logs/pi05-v1/t2_rtc_h10_q25_i2_d5.log">t2_rtc_h10_q25_i2_d5.log</a></td>
       </tr>
       <tr>
         <td><b>π0.5 · Trial 3</b></td>
@@ -89,7 +90,7 @@
         <td><code>27.38/54.76 Hz</code> · <code>21/957 (2.2%)</code><br>infer <code>143.0–167.6 ms</code>（最慢 <code>331.1 ms</code>）</td>
         <td>同步换块停顿导致运行期陡增至 <code>172</code> 次限幅</td>
         <td>回位通过 · <code>32–36°C</code> · <code>torque=1</code></td>
-        <td><a href="../pi05-so101/trials/t3_sync_n45_i2_d10.log">t3_sync_n45_i2_d10.log</a></td>
+        <td><a href="../logs/pi05-v1/t3_sync_n45_i2_d10.log">t3_sync_n45_i2_d10.log</a></td>
       </tr>
       <tr>
         <td><b>π0.5 · 今日 Trial A（同台复测）</b></td>
@@ -97,7 +98,7 @@
         <td><code>29.94/59.88 Hz</code> · <code>0/1047 (0%)</code> · <code>starved 0</code><br>turnaround <code>136.3–150.4 ms</code></td>
         <td>运行限幅 <code>53</code>（含 23 次夹爪动作），海绵推至训练中位 <code>(203.5, 135.1)</code></td>
         <td>回位通过 · <code>32–37°C</code> · <code>torque=1</code></td>
-        <td><a href="./pi05/bench_pi05_rtc_h10_q25_i2_d5.log">bench_pi05_rtc_h10_q25_i2_d5.log</a></td>
+        <td><a href="../logs/pi05-v1/bench_pi05_rtc_h10_q25_i2_d5.log">bench_pi05_rtc_h10_q25_i2_d5.log</a></td>
       </tr>
       <tr>
         <td><b>GR00T N1.5 · 昨日扫参对比</b></td>
@@ -105,7 +106,7 @@
         <td><code>h16+mrt6+d4</code>：<code>50.9 ms</code>，<code>P95=0.88°</code>，滞后 <code>2.46°</code>；<code>d8</code> 延迟增至 <code>72.0 ms</code></td>
         <td><code>h8</code> 停在抓取边缘；<code>h16+mrt3</code> 抬臂处受重力截断；放宽 <code>mrt=6</code> + <code>0.30/0.90/0.25</code> 滞后最小且 29.5s 到盒</td>
         <td>4/4 长行程回位全部通过</td>
-        <td><a href="../gr00t-n15/trials/gr00t-hold-h16-mrt6-20261202-161228.terminal.log">gr00t-hold-h16-mrt6.log</a></td>
+        <td>gr00t-hold-h16-mrt6.log <code>gr00t-hold-h16-mrt6-20261202-161228.terminal.log</code>（本地完整文件，未入库）</td>
       </tr>
       <tr>
         <td><b>GR00T N1.5 · 今日 Trial B（同台复测）</b></td>
@@ -113,7 +114,7 @@
         <td><code>infer_med=50.5 ms</code> · 1,344 步<br><code>obs_step_p95=0.88°</code> · 滞后 <code>1.50°</code></td>
         <td>夹爪实测 <code>1.1%–40.7%</code>，<code>pan -45.2°~-5.5°</code>，触碰海绵移至 <code>(125.9, 160.3)</code></td>
         <td>Home 验证通过 · <code>32–37°C</code> · <code>torque=1</code></td>
-        <td><a href="./gr00t-n15/bench_gr00t_h16_mrt6_d4.log">bench_gr00t_h16_mrt6_d4.log</a></td>
+        <td><a href="../logs/gr00t-n15/bench_gr00t_h16_mrt6_d4.log">bench_gr00t_h16_mrt6_d4.log</a></td>
       </tr>
       <tr>
         <td><b>ACT · 历史阶段测试</b></td>
@@ -121,7 +122,7 @@
         <td>单次前向 <code>5.60 ms</code></td>
         <td><code>15</code> 步半秒换块肘部跳变；<code>30</code> 步搬到盒上停在松爪前；<b><code>60</code> 步第 18s 抓放入盒成功</b></td>
         <td>成功并安全回位</td>
-        <td><a href="../../outputs/train/act_so101_pick_place_50/soarm-workflow-guide.html">soarm-workflow-guide.html</a></td>
+        <td><a href="./act-workflow-guide.html">act-workflow-guide.html</a></td>
       </tr>
       <tr>
         <td><b>ACT · 今日 Trial C（对照）</b></td>
@@ -129,7 +130,7 @@
         <td><code>29.71 Hz</code> · 超预算 <code>1/1039 (0.1%)</code><br>工作均值 <code>10.6 ms</code>（infer <code>7.61 ms</code>，最慢 <code>201.68 ms</code>）</td>
         <td>运行限幅 <code>131</code>（夹爪 13），从最左边缘将海绵带回中心 <code>(194.8, 175.8)</code></td>
         <td>回位通过 · <code>33–37°C</code> · <code>torque=1</code></td>
-        <td><a href="./act/bench_act_te001.log">bench_act_te001.log</a></td>
+        <td><a href="../logs/act/bench_act_te001.log">bench_act_te001.log</a></td>
       </tr>
       <tr>
         <td><b>ACT · 今日 Trial D（冠军复测）</b></td>
@@ -137,7 +138,7 @@
         <td><code>29.80 Hz</code> · 超预算 <b><code>0/1042 (0.0%)</code></b><br>工作均值 <b><code>4.7 ms</code></b>（infer <code>1.55 ms</code>，最慢 <code>17.2 ms</code>）</td>
         <td>零超帧，夹爪大幅闭合/松开指令更果断（46 次夹爪限幅，<code>elbow_flex</code> 103），海绵竖立在 <code>(189.4, 124.0)</code></td>
         <td>回位通过 · <code>33–37°C</code> · <code>torque=1</code></td>
-        <td><a href="./act/bench_act_n60.log">bench_act_n60.log</a></td>
+        <td><a href="../logs/act/bench_act_n60.log">bench_act_n60.log</a></td>
       </tr>
     </tbody>
   </table>

@@ -5,31 +5,31 @@ WARNING:root:Vision embedding key might need handling: model.paligemma_with_expe
 WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.embeddings.patch_embedding.bias
 WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.embeddings.patch_embedding.weight
 
-=== Evaluating opt_v2_005000: /home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/005000/pretrained_model ===
+=== Evaluating opt_v2_005000: /path/to/workspace/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/005000/pretrained_model ===
 The PI05 model is a direct port of the OpenPI implementation. 
 This implementation follows the original OpenPI structure for compatibility. 
 Original implementation: https://github.com/Physical-Intelligence/openpi
-Loading model from: /home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/005000/pretrained_model
+Loading model from: /path/to/workspace/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/005000/pretrained_model
 ✓ Loaded state dict from model.safetensors
 All keys loaded successfully!
   [opt_v2_005000] frames=6 denoise= 5: warm_lat=  92.3 ms | arm_MAE=2.389 deg | grip_MAE=1.448% | intra_delta(med=0.61, p95=2.45, max=2.50) deg
   [opt_v2_005000] frames=6 denoise=10: warm_lat= 124.9 ms | arm_MAE=2.444 deg | grip_MAE=1.564% | intra_delta(med=0.83, p95=2.35, max=2.89) deg
 
-=== Evaluating opt_v2_010000_mid3: /home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/010000/pretrained_model ===
+=== Evaluating opt_v2_010000_mid3: /path/to/workspace/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/010000/pretrained_model ===
 The PI05 model is a direct port of the OpenPI implementation. 
 This implementation follows the original OpenPI structure for compatibility. 
 Original implementation: https://github.com/Physical-Intelligence/openpi
-Loading model from: /home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/010000/pretrained_model
+Loading model from: /path/to/workspace/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/010000/pretrained_model
 ✓ Loaded state dict from model.safetensors
 All keys loaded successfully!
   [opt_v2_010000_mid3] frames=3 denoise=10: warm_lat= 124.9 ms | arm_MAE=1.505 deg | grip_MAE=1.461% | intra_delta(med=0.61, p95=1.32, max=1.53) deg
   [opt_v2_010000_mid3] frames=3 denoise= 5: warm_lat=  93.4 ms | arm_MAE=1.297 deg | grip_MAE=0.728% | intra_delta(med=0.59, p95=1.24, max=1.59) deg
 
-=== Evaluating opt_v2_010000: /home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/010000/pretrained_model ===
+=== Evaluating opt_v2_010000: /path/to/workspace/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/010000/pretrained_model ===
 The PI05 model is a direct port of the OpenPI implementation. 
 This implementation follows the original OpenPI structure for compatibility. 
 Original implementation: https://github.com/Physical-Intelligence/openpi
-Loading model from: /home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/010000/pretrained_model
+Loading model from: /path/to/workspace/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/010000/pretrained_model
 ✓ Loaded state dict from model.safetensors
 All keys loaded successfully!
   [opt_v2_010000] frames=6 denoise= 5: warm_lat=  93.4 ms | arm_MAE=1.918 deg | grip_MAE=0.689% | intra_delta(med=0.60, p95=2.22, max=2.68) deg
@@ -39,35 +39,35 @@ All keys loaded successfully!
   RTC mode=trained (denoise=5): warm_lat=  87.8 ms | delay5_prefix_max_diff=0.000 deg | seam_jump_at_5=3.034 deg | finite=True
 Traceback (most recent call last):
   File "<stdin>", line 85, in <module>
-  File "/home/ubuntu/miniconda3/envs/soarm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+  File "/path/to/miniconda3/envs/soarm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
     return func(*args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/dgy/soarm-lerobot/src/lerobot/policies/pi05/modeling_pi05.py", line 1541, in predict_action_chunk
+  File "/path/to/workspace/soarm-lerobot/src/lerobot/policies/pi05/modeling_pi05.py", line 1541, in predict_action_chunk
     actions = self.model.sample_actions(
               ^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/soarm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
+  File "/path/to/miniconda3/envs/soarm/lib/python3.12/site-packages/torch/utils/_contextlib.py", line 124, in decorate_context
     return func(*args, **kwargs)
            ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/dgy/soarm-lerobot/src/lerobot/policies/pi05/modeling_pi05.py", line 1004, in sample_actions
+  File "/path/to/workspace/soarm-lerobot/src/lerobot/policies/pi05/modeling_pi05.py", line 1004, in sample_actions
     return euler_integrate(
            ^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/dgy/soarm-lerobot/src/lerobot/policies/common/flow_matching.py", line 395, in euler_integrate
+  File "/path/to/workspace/soarm-lerobot/src/lerobot/policies/common/flow_matching.py", line 395, in euler_integrate
     v_t = guidance.denoise_step(
           ^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/dgy/soarm-lerobot/src/lerobot/policies/rtc/modeling_rtc.py", line 223, in denoise_step
+  File "/path/to/workspace/soarm-lerobot/src/lerobot/policies/rtc/modeling_rtc.py", line 223, in denoise_step
     correction = torch.autograd.grad(x1_t, x_t, grad_outputs, retain_graph=False)[0]
                  ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/soarm/lib/python3.12/site-packages/torch/autograd/__init__.py", line 594, in grad
+  File "/path/to/miniconda3/envs/soarm/lib/python3.12/site-packages/torch/autograd/__init__.py", line 594, in grad
     result = _engine_run_backward(
              ^^^^^^^^^^^^^^^^^^^^^
-  File "/home/ubuntu/miniconda3/envs/soarm/lib/python3.12/site-packages/torch/autograd/graph.py", line 1072, in _engine_run_backward
+  File "/path/to/miniconda3/envs/soarm/lib/python3.12/site-packages/torch/autograd/graph.py", line 1072, in _engine_run_backward
     return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
 RuntimeError: element 0 of tensors does not require grad and does not have a grad_fn
 The PI05 model is a direct port of the OpenPI implementation. 
 This implementation follows the original OpenPI structure for compatibility. 
 Original implementation: https://github.com/Physical-Intelligence/openpi
-Loading model from: /home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/010000/pretrained_model
+Loading model from: /path/to/workspace/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/010000/pretrained_model
 ✓ Loaded state dict from model.safetensors
 WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.embeddings.patch_embedding.bias
 WARNING:root:Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.embeddings.patch_embedding.weight
@@ -79,5 +79,5 @@ All keys loaded successfully!
   CLI_PARSE_OK compile=False mode=trained denoise=5
   CLI_PARSE_OK compile=True mode=trained denoise=5
 FINAL_OPT_V2_VERIFICATION_PASSED
-20G	/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/005000
-20G	/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/010000
+20G	/path/to/workspace/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/005000
+20G	/path/to/workspace/outputs/train/pi05_so101_pick_place_50_opt_v2/checkpoints/010000

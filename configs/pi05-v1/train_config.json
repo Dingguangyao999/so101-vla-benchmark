@@ -1,8 +1,8 @@
 {
     "dataset": {
-        "repo_id": "dgy/soarm_pick_place_20261201_155013",
+        "repo_id": "local/so101_pick_place_50",
         "repo_type": "dataset",
-        "root": "/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013",
+        "root": "/path/to/datasets/so101_pick_place_50",
         "episodes": null,
         "exclude_episodes": null,
         "image_transforms": {
@@ -150,7 +150,7 @@
         "private": null,
         "tags": null,
         "license": null,
-        "pretrained_path": "/home/ubuntu/dgy/cache/pretrained/lerobot/pi05_base",
+        "pretrained_path": "lerobot/pi05_base",
         "pretrained_revision": null,
         "paligemma_variant": "gemma_2b",
         "action_expert_variant": "gemma_300m",
@@ -215,7 +215,7 @@
         "scheduler_decay_lr": 2.5e-06
     },
     "reward_model": null,
-    "output_dir": "/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50",
+    "output_dir": "/path/to/outputs/train/pi05_so101_pick_place_50",
     "job_name": "pi05_so101_pick_place_50",
     "resume": false,
     "seed": 1000,

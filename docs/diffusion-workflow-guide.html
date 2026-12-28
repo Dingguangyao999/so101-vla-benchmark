@@ -20,12 +20,12 @@
 <body>
 <main>
   <h1>SO-101 · Diffusion Policy（35k 步）训练与部署记录</h1>
-  <p>2026-12-24 至 2026-12-27。在同一套 50 条 SO-101 双摄抓放海绵示教数据（<code>dgy/soarm_pick_place_20261201_155013</code>，<code>33,947</code> 帧，<code>30 FPS</code>）上，使用严格隔离的新虚拟环境（<code>/home/ubuntu/dgy/cache/diffusion-soarm-env</code>）与独立输出目录（<code>diffusion_so101_pick_place_50</code>）完成 <strong>35,000 步、batch_size=32（1,120,000 样本 ≈ 32.99 epochs）</strong> Diffusion Policy 训练，总耗时 <code>7 小时 35 分 42 秒</code>，退出码 <code>0</code>。ACT、GR00T N1.5、π0.5 v1 与 π0.5 Opt-v2 目录及 <code>soarm</code> / <code>pi05-soarm-env</code> / <code>gr00t</code> 环境均完整保留未改动。</p>
+  <p>2026-12-24 至 2026-12-27。在同一套 50 条 SO-101 双摄抓放海绵示教数据（<code>local/soarm_pick_place_20261201_155013</code>，<code>33,947</code> 帧，<code>30 FPS</code>）上，使用严格隔离的新虚拟环境（<code>/path/to/workspace/cache/diffusion-soarm-env</code>）与独立输出目录（<code>diffusion_so101_pick_place_50</code>）完成 <strong>35,000 步、batch_size=32（1,120,000 样本 ≈ 32.99 epochs）</strong> Diffusion Policy 训练，总耗时 <code>7 小时 35 分 42 秒</code>，退出码 <code>0</code>。ACT、GR00T N1.5、π0.5 v1 与 π0.5 Opt-v2 目录及 <code>soarm</code> / <code>pi05-soarm-env</code> / <code>gr00t</code> 环境均完整保留未改动。</p>
   <p>
-    <a href="/home/ubuntu/dgy/logs/diffusion-so101/smoke-train.log">冒烟训练日志</a> ·
-    <a href="/home/ubuntu/dgy/logs/diffusion-so101/run_train.sh">正式训练脚本</a> ·
-    <a href="/home/ubuntu/dgy/logs/diffusion-so101/train.log">正式 35k 训练日志</a> ·
-    <a href="/home/ubuntu/dgy/logs/diffusion-so101/final-inference-check.log">离线演进与 DDIM 步数扫描日志</a>
+    冒烟训练日志 <code>smoke-train.log</code>（本地完整文件，未入库） ·
+    正式训练脚本 <code>run_train.sh</code>（本地完整文件，未入库） ·
+    正式 35k 训练日志 <code>train.log</code>（本地完整文件，未入库） ·
+    <a href="../logs/diffusion/final-inference-check.log">离线演进与 DDIM 步数扫描日志</a>
   </p>
 
   <h2>1. 隔离环境与核心配置设计</h2>
@@ -40,7 +40,7 @@
     <tbody>
       <tr>
         <td><b>隔离虚拟环境</b></td>
-        <td><code>/home/ubuntu/dgy/cache/diffusion-soarm-env</code></td>
+        <td><code>/path/to/workspace/cache/diffusion-soarm-env</code></td>
         <td>复用 <code>soarm</code>（<code>--system-site-packages</code>），仅增量安装 <code>diffusers==0.39.0</code> 与 <code>regex==2026.12.23</code>，保持 <code>soarm</code> / <code>pi05-soarm-env</code> / <code>gr00t</code> 零污染。</td>
       </tr>
       <tr>
@@ -87,11 +87,11 @@
       </ul>
     </li>
     <li><b>统计摘要</b>：全程均值 Loss <code>0.0104</code>，末 10 次均值 <strong><code>0.0027</code></strong>，最低单次 <code>0.0020</code>。</li>
-    <li><b>磁盘与断点</b>：<code>/home/ubuntu/dgy/outputs/train/diffusion_so101_pick_place_50</code> 总计 <strong><code>12G</code></strong>，包含 <code>010000 / 020000 / 030000 / 035000</code> 四个断点（每个约 <code>3.2G</code>，<code>last -&gt; 035000</code>；单独 <code>pretrained_model</code> 仅 <strong><code>1.1G</code></strong>），根分区剩余 <code>502G</code>。</li>
+    <li><b>磁盘与断点</b>：<code>/path/to/workspace/outputs/train/diffusion_so101_pick_place_50</code> 总计 <strong><code>12G</code></strong>，包含 <code>010000 / 020000 / 030000 / 035000</code> 四个断点（每个约 <code>3.2G</code>，<code>last -&gt; 035000</code>；单独 <code>pretrained_model</code> 仅 <strong><code>1.1G</code></strong>），根分区剩余 <code>502G</code>。</li>
   </ul>
 
   <h2>3. 离线验收：断点演进与 DDIM / DDPM 步数扫描</h2>
-  <p>评估协议：从 6 条跨分布示教回合（<code>ep0, ep10, ep20, ep30, ep40, ep49</code>）约 45% 位置各取连续 2 帧输入（<code>n_obs_steps=2</code>），固定随机种子 <code>42</code> 预测 32 步动作块，对比示教真实轨迹计算 5 关节手臂 MAE（<code>°</code>）、夹爪 MAE（<code>%</code>）、首步手臂 MAE（<code>°</code>）与块内相邻步跃变（<code>intra_delta</code>）。完整输出见 <a href="/home/ubuntu/dgy/logs/diffusion-so101/final-inference-check.log">final-inference-check.log</a>。</p>
+  <p>评估协议：从 6 条跨分布示教回合（<code>ep0, ep10, ep20, ep30, ep40, ep49</code>）约 45% 位置各取连续 2 帧输入（<code>n_obs_steps=2</code>），固定随机种子 <code>42</code> 预测 32 步动作块，对比示教真实轨迹计算 5 关节手臂 MAE（<code>°</code>）、夹爪 MAE（<code>%</code>）、首步手臂 MAE（<code>°</code>）与块内相邻步跃变（<code>intra_delta</code>）。完整输出见 <a href="../logs/diffusion/final-inference-check.log">final-inference-check.log</a>。</p>
 
   <h3>3.1 断点演进（固定 <code>DDIM</code>, <code>num_inference_steps=16</code>）</h3>
   <table>
@@ -216,14 +216,14 @@
   </ul>
 
   <h2>4. 正式训练复现命令（已执行）</h2>
-  <p>完整可执行脚本保存在 <a href="/home/ubuntu/dgy/logs/diffusion-so101/run_train.sh">run_train.sh</a>：</p>
-  <pre><code>cd /home/ubuntu/dgy/soarm-lerobot
+  <p>完整可执行脚本保存在 run_train.sh（本地完整文件，未入库）：</p>
+  <pre><code>cd /path/to/workspace/soarm-lerobot
 TFS_JSON='{"brightness": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"brightness": [0.8, 1.2]}}, "contrast": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"contrast": [0.8, 1.2]}}, "saturation": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"saturation": [0.6, 1.4]}}, "hue": {"weight": 1.0, "type": "ColorJitter", "kwargs": {"hue": [-0.04, 0.04]}}, "sharpness": {"weight": 1.0, "type": "SharpnessJitter", "kwargs": {"sharpness": [0.6, 1.4]}}}'
 
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
-/home/ubuntu/dgy/cache/diffusion-soarm-env/bin/python -u -m lerobot.scripts.lerobot_train \
-  --dataset.repo_id=dgy/soarm_pick_place_20261201_155013 \
-  --dataset.root=/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013 \
+/path/to/workspace/cache/diffusion-soarm-env/bin/python -u -m lerobot.scripts.lerobot_train \
+  --dataset.repo_id=local/soarm_pick_place_20261201_155013 \
+  --dataset.root=/path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013 \
   --dataset.video_backend=pyav \
   --dataset.image_transforms.enable=true \
   --dataset.image_transforms.backend=dataloader \
@@ -250,7 +250,7 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
   --policy.clip_sample=true \
   --policy.clip_sample_range=1.0 \
   --policy.push_to_hub=false \
-  --output_dir=/home/ubuntu/dgy/outputs/train/diffusion_so101_pick_place_50 \
+  --output_dir=/path/to/workspace/outputs/train/diffusion_so101_pick_place_50 \
   --job_name=diffusion_so101_pick_place_50 \
   --steps=35000 \
   --batch_size=32 \
@@ -264,25 +264,25 @@ HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
 
   <h2>5. SO-101 真机推理命令（直接复制粘贴）</h2>
   <p>以下参数组合已通过 <code>lerobot.scripts.lerobot_rollout</code> 解析验证（<code>CLI_PARSE_OK</code>）。接回机械臂与双路相机后，请先确认串口与视频设备路径一致；默认推荐 <code>DDIM d=4</code>（<code>22.4 ms</code> 零掉帧）+ <code>n_action_steps=32</code>，也可改为 <code>--policy.num_inference_steps=8</code> 或 <code>16</code> 做同台对比。</p>
-  <pre><code>cd /home/ubuntu/dgy/soarm-lerobot &amp;&amp; \
-PATH="/home/ubuntu/miniconda3/envs/soarm/bin:$PATH" \
+  <pre><code>cd /path/to/workspace/soarm-lerobot &amp;&amp; \
+PATH="/path/to/miniconda3/envs/soarm/bin:$PATH" \
 HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 TOKENIZERS_PARALLELISM=false \
-/home/ubuntu/dgy/cache/diffusion-soarm-env/bin/python -u -m lerobot.scripts.lerobot_rollout \
+/path/to/workspace/cache/diffusion-soarm-env/bin/python -u -m lerobot.scripts.lerobot_rollout \
   --strategy.type=base \
   --inference.type=sync \
-  --policy.path=/home/ubuntu/dgy/outputs/train/diffusion_so101_pick_place_50/checkpoints/last/pretrained_model \
+  --policy.path=/path/to/workspace/outputs/train/diffusion_so101_pick_place_50/checkpoints/last/pretrained_model \
   --policy.n_action_steps=32 \
   --policy.num_inference_steps=4 \
   --device=cuda \
   --robot.type=so101_follower \
-  --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00 \
-  --robot.id=soarm_follower-dgy \
+  --robot.port=&quot;/dev/serial/by-id/&lt;YOUR_FOLLOWER_SERIAL&gt;&quot; \
+  --robot.id=so101_follower \
   --robot.hold_position_on_connect=true \
   --robot.disable_torque_on_disconnect=false \
   --robot.max_relative_target=5 \
   --robot.cameras='{
-    external: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG},
-    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG}
+    external: {type: opencv, index_or_path: /dev/v4l/by-path/&lt;YOUR_EXTERNAL_CAM&gt;, width: 640, height: 480, fps: 30, fourcc: MJPG},
+    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/&lt;YOUR_WRIST_CAM&gt;, width: 640, height: 480, fps: 30, fourcc: MJPG}
   }' \
   --fps=30 --duration=35 --interactive=true \
   --return_to_initial_position=true \

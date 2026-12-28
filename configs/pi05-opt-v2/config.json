@@ -50,7 +50,7 @@
     "private": null,
     "tags": null,
     "license": null,
-    "pretrained_path": "/home/ubuntu/dgy/cache/pretrained/lerobot/pi05_base",
+    "pretrained_path": "lerobot/pi05_base",
     "pretrained_revision": null,
     "paligemma_variant": "gemma_2b",
     "action_expert_variant": "gemma_300m",
