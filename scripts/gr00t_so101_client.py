@@ -1,5 +1,12 @@
 #!/usr/bin/env python3
-"""Run the GR00T N1.5 SO-101 client with the current LeRobot arm driver."""
+"""Run the GR00T N1.5 SO-101 client in the patched soarm-lerobot environment.
+
+Apply patches/soarm-lerobot-modifications.patch to LeRobot and install pyzmq
+and msgpack in that environment before running this script.
+
+Safety note: place the arm in a physically supported safe pose before connecting,
+because motor mode configuration briefly cycles torque during connect().
+"""
 
 import argparse
 from contextlib import ExitStack
@@ -81,12 +88,37 @@ def get_actions(socket, observation, instruction):
     return actions
 
 
+def _is_real_number(value) -> bool:
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and np.isfinite(value)
+
+
+def validate_calibration(robot) -> None:
+    if not isinstance(robot.calibration, dict) or not robot.calibration:
+        raise RuntimeError("No local SO-101 calibration found. Calibrate the arm with this --robot-id first.")
+    all_joints = [key.removesuffix(".pos") for key in JOINTS]
+    missing = [name for name in all_joints if name not in robot.calibration]
+    if missing:
+        raise RuntimeError(f"SO-101 calibration is missing joints: {', '.join(missing)}.")
+    for name in all_joints:
+        if name not in robot.bus.motors:
+            raise RuntimeError(f"SO-101 bus configuration is missing motor: {name}.")
+        calibration = robot.calibration[name]
+        ticks = robot.bus.resolution(robot.bus.motors[name].model) - 1
+        rmin = getattr(calibration, "range_min", None)
+        rmax = getattr(calibration, "range_max", None)
+        if not (_is_real_number(rmin) and _is_real_number(rmax) and 0 <= rmin < rmax <= ticks):
+            raise RuntimeError(
+                f"Invalid calibration range for {name}: range_min={rmin!r}, range_max={rmax!r}, ticks={ticks}."
+            )
+
+
 def joint_limits(robot):
     # The arm driver represents five joints in degrees about the calibrated midpoint
     # and the gripper as a percentage of its calibrated range.
+    validate_calibration(robot)
+    arm_joints = [key.removesuffix(".pos") for key in JOINTS[:-1]]
     ranges = []
-    for key in JOINTS[:-1]:
-        name = key.removesuffix(".pos")
+    for name in arm_joints:
         calibration = robot.calibration[name]
         ticks = robot.bus.resolution(robot.bus.motors[name].model) - 1
         ranges.append((calibration.range_max - calibration.range_min) * 180.0 / ticks)
@@ -101,6 +133,22 @@ def smooth_arm_target(target, previous, previous_change, weight, step_limit, acc
     if step_limit is not None:
         change = np.clip(change, -step_limit, step_limit)
     return np.r_[previous + change, target[5]]
+
+
+def non_empty_str(value: str) -> str:
+    stripped = value.strip()
+    if not stripped:
+        raise argparse.ArgumentTypeError("Value must be a non-empty string.")
+    return stripped
+
+
+def parse_camera_source(value: str) -> int | str:
+    stripped = value.strip()
+    if not stripped:
+        raise argparse.ArgumentTypeError("Camera source must be a non-empty device index or path.")
+    if stripped.isdigit():
+        return int(stripped)
+    return str(Path(stripped))
 
 
 def camera_configs(args):
@@ -212,7 +260,15 @@ def read_joint_positions(robot):
 
 def hold_current_position(robot, fps, *, wait_for_stability):
     target = read_joint_positions(robot)
-    sent = robot.send_action(target)
+    if robot.is_connected:
+        sent = robot.send_action(target)
+    elif robot.bus.is_connected:
+        # Bus-only emergency hold when a camera dropped mid-run (robot.is_connected is False).
+        goal_pos = {key.removesuffix(".pos"): value for key, value in target.items()}
+        robot.bus.sync_write("Goal_Position", goal_pos)
+        sent = dict(target)
+    else:
+        raise RuntimeError("Cannot hold position: motor bus is not connected.")
     if not wait_for_stability:
         return sent
     started = time.monotonic()
@@ -229,6 +285,26 @@ def hold_current_position(robot, fps, *, wait_for_stability):
         if now - started >= 3.0:
             raise RuntimeError("The arm did not stabilize after stopping. Holding position.")
         time.sleep(max(0.0, now + 1.0 / fps - time.monotonic()))
+
+
+def disconnect_robot_safely(robot, *, had_primary_error: bool) -> None:
+    """Disconnect motor bus (keeping torque enabled) and every connected camera independently."""
+    errors = []
+    if robot.bus.is_connected:
+        try:
+            robot.bus.disconnect(disable_torque=False)
+        except Exception as exc:
+            errors.append(f"bus disconnect failed: {exc}")
+            logging.error("Failed to disconnect motor bus cleanly: %s", exc)
+    for name, camera in robot.cameras.items():
+        if camera.is_connected:
+            try:
+                camera.disconnect()
+            except Exception as exc:
+                errors.append(f"camera '{name}' disconnect failed: {exc}")
+                logging.error("Failed to disconnect camera '%s': %s", name, exc)
+    if errors and not had_primary_error:
+        raise RuntimeError("Cleanup errors while disconnecting hardware: " + "; ".join(errors))
 
 
 def run_trial(socket, robot, args, low, high, horizon, trial, trace):
@@ -359,16 +435,24 @@ def run_robot(socket, args, trace=None):
             max_relative_target=args.max_relative_target,
         )
     )
-    low, high = joint_limits(robot)
+    # Validate local calibration before touching motors or cameras.
+    validate_calibration(robot)
     if not args.no_prompt:
         if args.display_rerun:
-            log_control_status("Waiting. Clear the workspace, then press Enter in the control terminal.")
-        input("将机械臂放在采集起点附近，清空工作区并移开双手。回到这个终端按 Enter 开始，Ctrl+C 停止。\n")
+            log_control_status("Waiting. Place the arm in a supported safe pose, clear the workspace, then press Enter.")
+        input(
+            "将机械臂放在有支撑的安全采集起点附近（连接初始化期间会短暂切换舵机配置），清空工作区并移开双手。"
+            "回到这个终端按 Enter 开始，Ctrl+C 停止。\n"
+        )
+    connect_attempted = False
     ready = False
+    had_primary_error = False
     try:
+        connect_attempted = True
         robot.connect(calibrate=False)
         if not robot.is_calibrated:
             raise RuntimeError("Motor calibration does not match the saved SO-101 calibration.")
+        low, high = joint_limits(robot)
         ready = True
         horizons = args.trial_horizons or [args.action_horizon]
         home = read_joint_positions(robot) if args.trial_horizons else None
@@ -408,7 +492,8 @@ def run_robot(socket, args, trace=None):
                     log_rerun_data(observation=robot.get_observation())
                     log_control_status(f"Home verified after trial {trial}. Check the table before entering the next trial.")
     except (Exception, KeyboardInterrupt):
-        if ready and robot.is_connected:
+        had_primary_error = True
+        if ready and robot.bus.is_connected:
             try:
                 held = hold_current_position(robot, args.fps, wait_for_stability=False)
                 if trace is not None:
@@ -418,28 +503,24 @@ def run_robot(socket, args, trace=None):
                     log_control_status("Stopped. The arm is holding position with torque enabled.")
             except Exception as exc:
                 logging.error("Could not update the hold target: %s. The client did not disable torque.", exc)
+        elif connect_attempted and not ready:
+            logging.warning(
+                "Stopped during connection/calibration before ready. Motor configuration briefly disables "
+                "torque during connect(); physically support the arm and verify torque state before releasing it."
+            )
         raise
     finally:
-        if robot.is_connected:
-            robot.disconnect()
-        else:
-            # SOFollower requires all devices to be connected before disconnect().
-            with ExitStack() as cleanup:
-                for camera in robot.cameras.values():
-                    if camera.is_connected:
-                        cleanup.callback(camera.disconnect)
-                if robot.bus.is_connected:
-                    cleanup.callback(robot.bus.disconnect, disable_torque=False)
+        disconnect_robot_safely(robot, had_primary_error=had_primary_error)
 
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--policy-host", default="127.0.0.1")
     parser.add_argument("--policy-port", type=int, default=5555)
-    parser.add_argument("--robot-port")
-    parser.add_argument("--robot-id")
-    parser.add_argument("--front-camera", type=Path)
-    parser.add_argument("--wrist-camera", type=Path)
+    parser.add_argument("--robot-port", type=non_empty_str)
+    parser.add_argument("--robot-id", type=non_empty_str)
+    parser.add_argument("--front-camera", type=parse_camera_source)
+    parser.add_argument("--wrist-camera", type=parse_camera_source)
     parser.add_argument("--width", type=int, default=640)
     parser.add_argument("--height", type=int, default=480)
     parser.add_argument("--fps", type=int, default=30)
@@ -474,10 +555,10 @@ def main():
     modes.add_argument("--check-only", action="store_true", help="Check the server without opening hardware.")
     modes.add_argument("--preview-only", action="store_true", help="Show both cameras without opening the arm.")
     args = parser.parse_args()
-    hardware = (args.robot_port, args.robot_id, args.front_camera, args.wrist_camera)
-    if args.preview_only and not all(hardware[2:]):
+    cameras_provided = args.front_camera is not None and args.wrist_camera is not None
+    if args.preview_only and not cameras_provided:
         parser.error("Camera preview requires --front-camera and --wrist-camera.")
-    if not (args.check_only or args.preview_only) and not all(hardware):
+    if not (args.check_only or args.preview_only) and not (args.robot_port and args.robot_id and cameras_provided):
         parser.error("Live use requires --robot-port, --robot-id, --front-camera and --wrist-camera.")
     if any(not 1 <= x <= CHUNK_LENGTH for x in (args.trial_horizons or [args.action_horizon])):
         parser.error("Action horizons must be between 1 and 16.")

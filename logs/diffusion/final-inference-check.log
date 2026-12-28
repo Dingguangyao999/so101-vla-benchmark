@@ -54,7 +54,7 @@ Loading weights from local directory
 
 FINAL_DIFFUSION_VERIFICATION_PASSED
 === CHECKPOINT & DISK SUMMARY ===
-1.1G	/home/ubuntu/dgy/outputs/train/diffusion_so101_pick_place_50/checkpoints/035000/pretrained_model
-12G	/home/ubuntu/dgy/outputs/train/diffusion_so101_pick_place_50
+1.1G	/path/to/workspace/outputs/train/diffusion_so101_pick_place_50/checkpoints/035000/pretrained_model
+12G	/path/to/workspace/outputs/train/diffusion_so101_pick_place_50
 文件系统        大小  已用  可用 已用% 挂载点
 /dev/nvme0n1p2  1.9T  1.3T  502G   72% /

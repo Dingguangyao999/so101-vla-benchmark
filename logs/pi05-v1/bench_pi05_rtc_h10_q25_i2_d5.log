@@ -6,14 +6,14 @@ INFO 2026-12-03 11:15:17 _rollout.py:233 Initializing rerun visualization (ip=No
 [2m2026-12-03T03:15:17.813830Z[0m [33m WARN[0m [2megui_wgpu::winit[0m[2m:[0m Transparent window was requested, but the active wgpu surface does not support a `CompositeAlphaMode` with transparency.
 [2m2026-12-03T03:15:17.954809Z[0m [32m INFO[0m [2mre_grpc_server[0m[2m:[0m Listening for gRPC connections on 0.0.0.0:9877. Connect by running `rerun --connect rerun+http://127.0.0.1:9877/proxy`
 INFO 2026-12-03 11:15:17 _rollout.py:250 Building rollout context...
-INFO 2026-12-03 11:15:17 /context.py:501 Loading policy from '/home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50/checkpoints/last/pretrained_model'...
+INFO 2026-12-03 11:15:17 /context.py:501 Loading policy from '/path/to/workspace/outputs/train/pi05_so101_pick_place_50/checkpoints/last/pretrained_model'...
 The PI05 model is a direct port of the OpenPI implementation. 
 This implementation follows the original OpenPI structure for compatibility. 
 Original implementation: https://github.com/Physical-Intelligence/openpi
 [2m2026-12-03T03:15:19.587346Z[0m [33m WARN[0m [2mureq::unversioned::transport::no_proxy[0m[2m:[0m Enable feature socks-proxy to use proxy
                                 configured by environment variables
 INFO 2026-12-03 11:16:18 ing_pi05.py:700 Enabled gradient checkpointing for PI05Pytorch model
-Loading model from: /home/ubuntu/dgy/outputs/train/pi05_so101_pick_place_50/checkpoints/last/pretrained_model
+Loading model from: /path/to/workspace/outputs/train/pi05_so101_pick_place_50/checkpoints/last/pretrained_model
 ✓ Loaded state dict from model.safetensors
 WARNING 2026-12-03 11:16:20 ng_pi05.py:1299 Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.embeddings.patch_embedding.bias
 WARNING 2026-12-03 11:16:20 ng_pi05.py:1299 Vision embedding key might need handling: model.paligemma_with_expert.paligemma.model.vision_tower.embeddings.patch_embedding.weight
@@ -23,9 +23,9 @@ INFO 2026-12-03 11:16:22 /context.py:647 Creating inference engine (type=rtc)...
 INFO 2026-12-03 11:16:22 /factory.py:193 Creating inference engine: rtc
 INFO 2026-12-03 11:16:23 ence/rtc.py:211 RTCInferenceEngine initialized (torch.compile disabled, no warmup needed)
 INFO 2026-12-03 11:16:23 /context.py:380 Connecting robot (so_follower)...
-INFO 2026-12-03 11:16:25 a_opencv.py:198 OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0) connected.
-INFO 2026-12-03 11:16:26 a_opencv.py:198 OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0) connected.
-INFO 2026-12-03 11:16:26 follower.py:128 soarm_follower-dgy SOFollower connected.
+INFO 2026-12-03 11:16:25 a_opencv.py:198 OpenCVCamera(/dev/v4l/by-path/<YOUR_EXTERNAL_CAM>) connected.
+INFO 2026-12-03 11:16:26 a_opencv.py:198 OpenCVCamera(/dev/v4l/by-path/<YOUR_WRIST_CAM>) connected.
+INFO 2026-12-03 11:16:26 follower.py:128 so101_follower SOFollower connected.
 INFO 2026-12-03 11:16:26 /context.py:382 Robot connected: so_follower
 INFO 2026-12-03 11:16:26 /context.py:385 Captured initial robot position (6 keys)
 INFO 2026-12-03 11:16:26 /context.py:672 Rollout context assembled successfully
@@ -425,8 +425,8 @@ WARNING 2026-12-03 11:17:02 ts/utils.py:167 Relative goal position magnitude had
                          'safe goal_pos': -9.868131868131869}}
 INFO 2026-12-03 11:17:06 ies/core.py:398 SO-ARM reached its initial arm and gripper positions.
 INFO 2026-12-03 11:17:06 ies/core.py:327 Disconnecting robot: disable_torque_on_disconnect=False; a prior hold command does not guarantee pose retention after disconnect
-INFO 2026-12-03 11:17:06 a_opencv.py:637 OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0) disconnected.
-INFO 2026-12-03 11:17:06 a_opencv.py:637 OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0) disconnected.
-INFO 2026-12-03 11:17:06 follower.py:234 soarm_follower-dgy SOFollower disconnected.
+INFO 2026-12-03 11:17:06 a_opencv.py:637 OpenCVCamera(/dev/v4l/by-path/<YOUR_EXTERNAL_CAM>) disconnected.
+INFO 2026-12-03 11:17:06 a_opencv.py:637 OpenCVCamera(/dev/v4l/by-path/<YOUR_WRIST_CAM>) disconnected.
+INFO 2026-12-03 11:17:06 follower.py:234 so101_follower SOFollower disconnected.
 INFO 2026-12-03 11:17:06 ies/base.py:102 Base strategy teardown complete
 INFO 2026-12-03 11:17:06 _rollout.py:283 Rollout finished

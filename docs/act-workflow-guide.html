@@ -63,23 +63,23 @@ pre code { font:inherit; }
 <li>标定文件记录设备各关节的零点与范围。--robot.id 和 --teleop.id 决定读取哪一份文件。标定负责解释关节位置，Home 记录的是一次会话中选定的姿势。</li>
 <li>标定完成后可以用双臂遥操作检查跟随和相机。遥操作启动后会跟随主臂，运行前先把主从臂对齐并清空工作区。</li>
 </ol><div class="paths"><h3>相关路径</h3><dl>
-<div><dt>项目源码</dt><dd><code>/home/ubuntu/dgy/soarm-lerobot</code><br>CLI 入口、机器人驱动、ACT 模型和项目配置</dd></div>
-<div><dt>Conda 环境</dt><dd><code>/home/ubuntu/miniconda3/envs/soarm</code><br>Python、PyTorch CUDA、Rerun、PyAV 与 Accelerate</dd></div>
-<div><dt>从臂标定文件</dt><dd><code>/home/ubuntu/.cache/huggingface/lerobot/calibration/robots/so_follower/soarm_follower-dgy.json</code><br>和 --robot.id=soarm_follower-dgy 对应</dd></div>
-<div><dt>主臂标定文件</dt><dd><code>/home/ubuntu/.cache/huggingface/lerobot/calibration/teleoperators/so_leader/my_awesome_leader-dgy.json</code><br>和 --teleop.id=my_awesome_leader-dgy 对应</dd></div>
+<div><dt>项目源码</dt><dd><code>/path/to/workspace/soarm-lerobot</code><br>CLI 入口、机器人驱动、ACT 模型和项目配置</dd></div>
+<div><dt>Conda 环境</dt><dd><code>/path/to/miniconda3/envs/soarm</code><br>Python、PyTorch CUDA、Rerun、PyAV 与 Accelerate</dd></div>
+<div><dt>从臂标定文件</dt><dd><code>$HOME/.cache/huggingface/lerobot/calibration/robots/so_follower/so101_follower.json</code><br>和 --robot.id=so101_follower 对应</dd></div>
+<div><dt>主臂标定文件</dt><dd><code>$HOME/.cache/huggingface/lerobot/calibration/teleoperators/so_leader/so101_leader.json</code><br>和 --teleop.id=so101_leader 对应</dd></div>
 </dl></div><h3>完整终端命令</h3>
 <details class="command"><summary>检查 Python、CUDA 和训练依赖</summary><div class="content">
 <p class="detail-note">当前环境的 CUDA 检查已通过。安装过的 Accelerate 版本是 1.15.0。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-environment-0">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-environment-0">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 python -c &quot;import torch, accelerate; print(&#x27;CUDA:&#x27;, torch.cuda.is_available()); print(&#x27;Accelerate:&#x27;, accelerate.__version__)&quot;
 </code></pre></div></details>
 <details class="command"><summary>查找串口与相机</summary><div class="content">
 <p class="detail-note">find-port 会提示拔插 USB 以确认设备。find-cameras 会检测相机并保存预览图，终端会输出保存位置。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-environment-1">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-environment-1">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 lerobot-find-port
 lerobot-find-cameras opencv
 </code></pre></div></details>
@@ -87,43 +87,44 @@ lerobot-find-cameras opencv
 <p class="detail-note">供需要重新标定时使用。日常采集和推理直接读取当前标定文件。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-environment-2">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-environment-2">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 
 lerobot-calibrate \
   --robot.type=so101_follower \
-  --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00 \
-  --robot.id=soarm_follower-dgy
+  --robot.port=&quot;/dev/serial/by-id/&lt;YOUR_FOLLOWER_SERIAL&gt;&quot; \
+  --robot.id=so101_follower
 </code></pre></div></details>
 <details class="command"><summary>重新标定主臂</summary><div class="content">
 <p class="detail-note">输出文件名对应主臂标定 ID。按照工具提示完成标定过程。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-environment-3">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-environment-3">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 
 lerobot-calibrate \
   --teleop.type=so101_leader \
-  --teleop.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CBC057919-if00 \
-  --teleop.id=my_awesome_leader-dgy
+  --teleop.port=&quot;/dev/serial/by-id/&lt;YOUR_LEADER_SERIAL&gt;&quot; \
+  --teleop.id=so101_leader
 </code></pre></div></details>
 <details class="command"><summary>双相机遥操作</summary><div class="content">
 <p class="detail-note">观察两路画面和主从臂跟随。设备与录制配置相同。此入口连接后开始跟随，摄像头与串口应处于空闲状态。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-environment-4">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-environment-4">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 
 lerobot-teleoperate \
   --robot.type=so101_follower \
-  --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00 \
-  --robot.id=soarm_follower-dgy \
+  --robot.port=&quot;/dev/serial/by-id/&lt;YOUR_FOLLOWER_SERIAL&gt;&quot; \
+  --robot.id=so101_follower \
   --robot.hold_position_on_connect=true \
+  --robot.disable_torque_on_disconnect=false \
   --robot.max_relative_target=5 \
   --robot.cameras=&#x27;{
-    external: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG},
-    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG}
+    external: {type: opencv, index_or_path: /dev/v4l/by-path/&lt;YOUR_EXTERNAL_CAM&gt;, width: 640, height: 480, fps: 30, fourcc: MJPG},
+    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/&lt;YOUR_WRIST_CAM&gt;, width: 640, height: 480, fps: 30, fourcc: MJPG}
   }&#x27; \
   --teleop.type=so101_leader \
-  --teleop.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CBC057919-if00 \
-  --teleop.id=my_awesome_leader-dgy \
+  --teleop.port=&quot;/dev/serial/by-id/&lt;YOUR_LEADER_SERIAL&gt;&quot; \
+  --teleop.id=so101_leader \
   --display_data=true \
   --display_mode=rerun \
   --display_port=9877
@@ -131,7 +132,7 @@ lerobot-teleoperate \
 <h3>完整文件与关键函数</h3>
 <details class="source"><summary>src/lerobot/scripts/lerobot_find_port.py <span class="summary-meta">共 72 行</span></summary>
 <div class="content"><p class="detail-note">实现串口枚举与拔插前后的设备匹配。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/scripts/lerobot_find_port.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/scripts/lerobot_find_port.py</p>
 <div class="code-head"><span>py · 完整原文</span><button class="btn" type="button" data-copy="src-environment-0">复制完整源码</button></div>
 <pre tabindex="0"><code id="src-environment-0"># Copyright 2024 The HuggingFace Inc. team. All rights reserved.
 #
@@ -208,7 +209,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/scripts/lerobot_find_cameras.py <span class="summary-meta">共 312 行</span></summary>
 <div class="content"><p class="detail-note">实现相机枚举、选择与预览图采集。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/scripts/lerobot_find_cameras.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/scripts/lerobot_find_cameras.py</p>
 <div class="code-head"><span>py · 完整原文</span><button class="btn" type="button" data-copy="src-environment-1">复制完整源码</button></div>
 <pre tabindex="0"><code id="src-environment-1">#!/usr/bin/env python
 
@@ -525,7 +526,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/scripts/lerobot_calibrate.py <span class="summary-meta">共 120 行</span></summary>
 <div class="content"><p class="detail-note">构造所选机械臂，连接总线，并调用该设备的校准逻辑。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/scripts/lerobot_calibrate.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/scripts/lerobot_calibrate.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-environment-2" data-line="96">L96</button><code>calibrate</code> — 用 robot 或 teleop 参数选择标定对象，完成后通过设备驱动写入对应配置。</li>
 </ul>
@@ -653,7 +654,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/scripts/lerobot_teleoperate.py <span class="summary-meta">共 311 行</span></summary>
 <div class="content"><p class="detail-note">在循环中读取主臂动作、发送给从臂，并将观测与动作送给 Rerun。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/scripts/lerobot_teleoperate.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/scripts/lerobot_teleoperate.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-environment-3" data-line="262">L262</button><code>teleoperate</code> — 按 CLI 配置建立设备和可视化，进入持续的遥操作循环。</li>
 </ul>
@@ -972,7 +973,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/robots/so_follower/config_so_follower.py <span class="summary-meta">共 66 行</span></summary>
 <div class="content"><p class="detail-note">接收从臂的端口、相机、回读重试、每步位置约束和扭矩退出行为。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/robots/so_follower/config_so_follower.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/robots/so_follower/config_so_follower.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-environment-4" data-line="25">L25</button><code>SOFollowerConfig</code> — 字段会映射为 --robot.* 参数，供记录和推理共用。</li>
 </ul>
@@ -1046,7 +1047,7 @@ SO101FollowerConfig = SOFollowerRobotConfig
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/robots/so_follower/so_follower.py <span class="summary-meta">共 238 行</span></summary>
 <div class="content"><p class="detail-note">从臂硬件驱动。设备通信、夹爪、关节读数、相机输入与动作下发在这里连接到真实硬件。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/robots/so_follower/so_follower.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/robots/so_follower/so_follower.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-environment-5" data-line="64">L64</button><code>SOFollower.__init__</code> — 按 ID 1 到 ID 6 定义五个关节和夹爪，读取配置指定的标定。夹爪开度是 0–100 的归一化值。</li>
 <li><button class="btn line-jump" type="button" data-jump="src-environment-5" data-line="111">L111</button><code>SOFollower.connect</code> — 打开总线、核对标定、连接两路相机，再调用 configure。</li>
@@ -1305,31 +1306,32 @@ SO101Follower = SOFollower
 <li>回 Home 时先让关节到位，再恢复夹爪。目标以约 35 度每秒和每秒 35 个百分点推进，限制指令领先实测的位置差。到位要求各关节 ≤1°、夹爪 ≤2 个百分点并稳定 0.25 秒。</li>
 <li>B 手动回 Home，A 丢弃未保存回合，Esc 或 Ctrl+Z 让录制控制保持当前位置。Q 正常退出，完成数据集收尾。0 表示本轮不限条数，正数限制本轮可保存的条数。</li>
 </ol><div class="paths"><h3>相关路径</h3><dl>
-<div><dt>采集命令与配置</dt><dd><code>/home/ubuntu/dgy/soarm-lerobot/examples/soarm</code><br>包含完整 YAML 和命令入口</dd></div>
-<div><dt>每一批数据的上级目录</dt><dd><code>/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju</code><br>每次新开采集会建立带时间戳的子目录</dd></div>
-<div><dt>本次训练的数据</dt><dd><code>/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013</code><br>本轮先成了 2 条，续录到 50 条。这是之后查看和训练使用的目录</dd></div>
+<div><dt>采集命令与配置</dt><dd><code>/path/to/workspace/soarm-lerobot/examples/soarm</code><br>包含完整 YAML 和命令入口</dd></div>
+<div><dt>每一批数据的上级目录</dt><dd><code>/path/to/workspace/soarm-lerobot/datasets</code><br>每次新开采集会建立带时间戳的子目录</dd></div>
+<div><dt>本次训练的数据</dt><dd><code>/path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013</code><br>本轮先成了 2 条，续录到 50 条。这是之后查看和训练使用的目录</dd></div>
 </dl></div><h3>完整终端命令</h3>
 <details class="command"><summary>新采集 · 完整显式参数</summary><div class="content">
 <p class="detail-note">可以直接查看和改端口、相机、预览 FPS、任务描述与保存路径。每次创建新的数据集目录。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-record-0">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-record-0">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 
 soarm_dataset_name=&quot;soarm_pick_place_$(date +%Y%m%d_%H%M%S)&quot;
 
 lerobot-record \
   --robot.type=so101_follower \
-  --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00 \
-  --robot.id=soarm_follower-dgy \
+  --robot.port=&quot;/dev/serial/by-id/&lt;YOUR_FOLLOWER_SERIAL&gt;&quot; \
+  --robot.id=so101_follower \
   --robot.hold_position_on_connect=true \
+  --robot.disable_torque_on_disconnect=false \
   --robot.max_relative_target=5 \
   --robot.cameras=&#x27;{
-    external: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG},
-    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG}
+    external: {type: opencv, index_or_path: /dev/v4l/by-path/&lt;YOUR_EXTERNAL_CAM&gt;, width: 640, height: 480, fps: 30, fourcc: MJPG},
+    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/&lt;YOUR_WRIST_CAM&gt;, width: 640, height: 480, fps: 30, fourcc: MJPG}
   }&#x27; \
   --teleop.type=so101_leader \
-  --teleop.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CBC057919-if00 \
-  --teleop.id=my_awesome_leader-dgy \
+  --teleop.port=&quot;/dev/serial/by-id/&lt;YOUR_LEADER_SERIAL&gt;&quot; \
+  --teleop.id=so101_leader \
   --manual_episode_control=true \
   --display_data=true \
   --display_mode=rerun \
@@ -1337,8 +1339,8 @@ lerobot-record \
   --display_fps=10 \
   --display_compressed_images=false \
   --play_sounds=false \
-  --dataset.repo_id=&quot;dgy/$soarm_dataset_name&quot; \
-  --dataset.root=&quot;/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/$soarm_dataset_name&quot; \
+  --dataset.repo_id=&quot;local/$soarm_dataset_name&quot; \
+  --dataset.root=&quot;/path/to/workspace/soarm-lerobot/datasets/$soarm_dataset_name&quot; \
   --dataset.no_stamp=true \
   --dataset.single_task=&quot;Pick up the object and place it at the target&quot; \
   --dataset.fps=30 \
@@ -1349,36 +1351,36 @@ lerobot-record \
 <p class="detail-note">脚本会加载同一套 YAML 参数，并为新一轮生成数据集名称与保存路径。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-record-1">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-record-1">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 
-./examples/soarm/record_chapter12.sh --dataset.num_episodes=50
+bash examples/soarm/record_chapter12.sh --dataset.num_episodes=50
 </code></pre></div></details>
 <details class="command"><summary>续录到指定数据集</summary><div class="content">
 <p class="detail-note">这是第 3 条接着采的入口。只在你明确要向这批数据追加示教时使用。保持同一场景、相机键、FPS 和任务。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-record-2">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-record-2">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 
 lerobot-record \
-  --config_path=/home/ubuntu/dgy/soarm-lerobot/examples/soarm/chapter12_manual.yaml \
+  --config_path=/path/to/workspace/soarm-lerobot/examples/soarm/chapter12_manual.yaml \
   --resume=true \
-  --dataset.repo_id=dgy/soarm_pick_place_20261201_155013 \
-  --dataset.root=/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013 \
+  --dataset.repo_id=local/soarm_pick_place_20261201_155013 \
+  --dataset.root=/path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013 \
   --dataset.fps=30 \
   --dataset.num_episodes=0 \
   --dataset.push_to_hub=false
 </code></pre></div></details>
 <h3>完整文件与关键函数</h3>
-<details class="source"><summary>examples/soarm/chapter12_manual.yaml <span class="summary-meta">共 39 行</span></summary>
+<details class="source"><summary>examples/soarm/chapter12_manual.yaml <span class="summary-meta">共 40 行</span></summary>
 <div class="content"><p class="detail-note">把可重复使用的采集参数放在一个配置文件里。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/examples/soarm/chapter12_manual.yaml</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/examples/soarm/chapter12_manual.yaml</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-record-0" data-line="2">L2</button><code>manual_episode_control</code> — 启用才使用 H、T、C、S 等手动录制模式。</li>
 <li><button class="btn line-jump" type="button" data-jump="src-record-0" data-line="7">L7</button><code>display_fps</code> — 预览 10 FPS，数据和控制循环由 dataset.fps 设置为 30 FPS。</li>
-<li><button class="btn line-jump" type="button" data-jump="src-record-0" data-line="15">L15</button><code>external / wrist</code> — 配置键决定数据集图像字段名，训练与推理也沿用这两个键。</li>
+<li><button class="btn line-jump" type="button" data-jump="src-record-0" data-line="16">L16</button><code>external / wrist</code> — 配置键决定数据集图像字段名，训练与推理也沿用这两个键。</li>
 </ul>
 <div class="code-head"><span>yaml · 完整原文</span><button class="btn" type="button" data-copy="src-record-0">复制完整源码</button></div>
-<pre tabindex="0"><code id="src-record-0"># Use record_chapter12.sh to save timestamped datasets under tests/dgytestsshuju.
+<pre tabindex="0"><code id="src-record-0"># Use record_chapter12.sh to save timestamped datasets under datasets/.
 manual_episode_control: true
 display_data: true
 display_mode: rerun
@@ -1389,62 +1391,73 @@ display_compressed_images: false
 play_sounds: false
 robot:
   type: so101_follower
-  port: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00
-  id: soarm_follower-dgy
+  port: /dev/serial/by-id/&lt;YOUR_FOLLOWER_PORT&gt;
+  id: so101_follower
+  disable_torque_on_disconnect: false
   cameras:
     external:
       type: opencv
-      index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0
+      index_or_path: /dev/v4l/by-path/&lt;YOUR_EXTERNAL_CAMERA_PATH&gt;
       width: 640
       height: 480
       fps: 30
       fourcc: MJPG
     wrist:
       type: opencv
-      index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0
+      index_or_path: /dev/v4l/by-path/&lt;YOUR_WRIST_CAMERA_PATH&gt;
       width: 640
       height: 480
       fps: 30
       fourcc: MJPG
 teleop:
   type: so101_leader
-  port: /dev/serial/by-id/usb-1a86_USB_Single_Serial_5CBC057919-if00
-  id: my_awesome_leader-dgy
+  port: /dev/serial/by-id/&lt;YOUR_LEADER_PORT&gt;
+  id: so101_leader
 dataset:
-  repo_id: dgy/soarm_pick_place
+  repo_id: local/soarm_pick_place
   single_task: Pick up the object and place it at the target
   fps: 30
   # 0 means unlimited. A positive limit stops new episodes but still allows B and Q.
   num_episodes: 0
   push_to_hub: false
 </code></pre></div></details>
-<details class="source"><summary>examples/soarm/record_chapter12.sh <span class="summary-meta">共 15 行</span></summary>
+<details class="source"><summary>examples/soarm/record_chapter12.sh <span class="summary-meta">共 25 行</span></summary>
 <div class="content"><p class="detail-note">生成时间戳目录，装载 YAML，并把额外参数传给 lerobot-record。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/examples/soarm/record_chapter12.sh</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/examples/soarm/record_chapter12.sh</p>
 <ul class="points">
-<li><button class="btn line-jump" type="button" data-jump="src-record-1" data-line="7">L7</button><code>dataset_name</code> — 把当前日期和时间写进数据集名。脚本把同一名字交给 repo_id 和本地目录。</li>
-<li><button class="btn line-jump" type="button" data-jump="src-record-1" data-line="10">L10</button><code>exec lerobot-record</code> — 把当前脚本进程替换成真正的录制程序，终端按键直接交给录制程序。</li>
+<li><button class="btn line-jump" type="button" data-jump="src-record-1" data-line="17">L17</button><code>dataset_name</code> — 把当前日期和时间写进数据集名。脚本把同一名字交给 repo_id 和本地目录。</li>
+<li><button class="btn line-jump" type="button" data-jump="src-record-1" data-line="20">L20</button><code>exec lerobot-record</code> — 把当前脚本进程替换成真正的录制程序，终端按键直接交给录制程序。</li>
 </ul>
 <div class="code-head"><span>sh · 完整原文</span><button class="btn" type="button" data-copy="src-record-1">复制完整源码</button></div>
 <pre tabindex="0"><code id="src-record-1">#!/usr/bin/env bash
 set -euo pipefail
 
-script_dir=$(cd -- &quot;$(dirname -- &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)
-repo_dir=$(cd -- &quot;$script_dir/../..&quot; &amp;&amp; pwd)
-dataset_parent=&quot;$repo_dir/tests/dgytestsshuju&quot;
+script_dir=$(CDPATH= cd -- &quot;$(dirname -- &quot;${BASH_SOURCE[0]}&quot;)&quot; &amp;&amp; pwd)
+repo_dir=$(CDPATH= cd -- &quot;$script_dir/..&quot; &amp;&amp; pwd)
+if [[ &quot;$script_dir&quot; == */examples/soarm ]]; then
+    repo_dir=$(CDPATH= cd -- &quot;$script_dir/../..&quot; &amp;&amp; pwd)
+fi
+
+config_path=&quot;${CONFIG_PATH:-$script_dir/chapter12_manual.yaml}&quot;
+if [[ -z &quot;${CONFIG_PATH:-}&quot; &amp;&amp; ! -f &quot;$config_path&quot; ]]; then
+    config_path=&quot;$repo_dir/configs/soarm/chapter12_manual.yaml&quot;
+fi
+
+dataset_parent=&quot;${DATASET_PARENT:-$repo_dir/datasets}&quot;
+dataset_owner=&quot;${DATASET_OWNER:-local}&quot;
 dataset_name=&quot;soarm_pick_place_$(date +%Y%m%d_%H%M%S)&quot;
 mkdir -p -- &quot;$dataset_parent&quot;
 
 exec lerobot-record \
-    --config_path=&quot;$script_dir/chapter12_manual.yaml&quot; \
-    --dataset.repo_id=&quot;dgy/$dataset_name&quot; \
+    --config_path=&quot;$config_path&quot; \
+    --dataset.repo_id=&quot;$dataset_owner/$dataset_name&quot; \
     --dataset.root=&quot;$dataset_parent/$dataset_name&quot; \
     --dataset.no_stamp=true \
     &quot;$@&quot;
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/scripts/soarm_manual_record.py <span class="summary-meta">共 407 行</span></summary>
 <div class="content"><p class="detail-note">这次专门加入的采集控制器。管理 Home、录制状态、暂停、跟随和回合保存。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/scripts/soarm_manual_record.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/scripts/soarm_manual_record.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-record-2" data-line="58">L58</button><code>_advance_home_target</code> — 从上一条指令继续逼近目标，同时把目标限制在实测位置附近，避免每次的小变化都落在舵机无响应区。</li>
 <li><button class="btn line-jump" type="button" data-jump="src-record-2" data-line="103">L103</button><code>ManualSOArmRecording.start_keyboard</code> — 把单键转换为控制队列中的请求，把保持动作放在优先路径。</li>
@@ -1468,7 +1481,7 @@ exec lerobot-record \
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-&quot;&quot;&quot;Keyboard controls for manual SO-ARM episodes and an operator-selected home pose.&quot;&quot;&quot;
+&quot;&quot;&quot;LeRobot manual recording adapted for SO-ARM keyboard, Home, and disconnect controls.&quot;&quot;&quot;
 
 import logging
 import sys
@@ -1527,7 +1540,7 @@ def disconnect_follower(robot: SOFollower) -&gt; None:
             if camera.is_connected:
                 cleanup.callback(camera.disconnect)
         if robot.bus.is_connected:
-            cleanup.callback(robot.bus.disconnect, disable_torque=True)
+            cleanup.callback(robot.bus.disconnect, disable_torque=robot.config.disable_torque_on_disconnect)
 
 
 class ManualSOArmRecording:
@@ -1864,7 +1877,7 @@ class ManualSOArmRecording:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/scripts/lerobot_record.py <span class="summary-meta">共 697 行</span></summary>
 <div class="content"><p class="detail-note">录制入口与循环，负责把硬件观测、已下发动作、时间信息和任务一起提交给数据集。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/scripts/lerobot_record.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/scripts/lerobot_record.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-record-3" data-line="253">L253</button><code>record_loop</code> — 读取从臂观测和主臂动作，交给手动控制器决定发什么。仅在录制状态写入新帧，并限频发送 Rerun。</li>
 <li><button class="btn line-jump" type="button" data-jump="src-record-3" data-line="439">L439</button><code>record</code> — 按参数创建或续开 LeRobotDataset，然后连接机械臂、运行控制循环并完成关闭。</li>
@@ -2570,7 +2583,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/utils/keyboard_input.py <span class="summary-meta">共 449 行</span></summary>
 <div class="content"><p class="detail-note">读取终端按键并交给上层回调，使机械臂动作由录制线程有序处理。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/utils/keyboard_input.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/utils/keyboard_input.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-record-4" data-line="184">L184</button><code>TerminalKeyListener</code> — 采集快捷键使用的终端监听器。</li>
 </ul>
@@ -3027,7 +3040,7 @@ def init_keyboard_listener():
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/utils/rerun_visualization.py <span class="summary-meta">共 332 行</span></summary>
 <div class="content"><p class="detail-note">生成两路画面、关节曲线和采集状态显示。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/utils/rerun_visualization.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/utils/rerun_visualization.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-record-5" data-line="247">L247</button><code>log_rerun_data</code> — 以 observation 和 action 分别记录实际观测与动作目标。</li>
 </ul>
@@ -3367,7 +3380,7 @@ def log_rerun_data(
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/utils/visualization_utils.py <span class="summary-meta">共 101 行</span></summary>
 <div class="content"><p class="detail-note">在 CLI 选择的可视化后端与实际日志函数之间分发调用。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/utils/visualization_utils.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/utils/visualization_utils.py</p>
 <div class="code-head"><span>py · 完整原文</span><button class="btn" type="button" data-copy="src-record-6">复制完整源码</button></div>
 <pre tabindex="0"><code id="src-record-6"># Copyright 2024 The HuggingFace Inc. team. All rights reserved.
 #
@@ -3480,27 +3493,27 @@ def shutdown_visualization(display_mode: str) -&gt; None:
 <li>meta/info.json 记录格式、频率和字段；meta/tasks.parquet 保存任务文本；meta/stats.json 记录归一化相关统计。训练的 dataset.root 指向包含这三个目录的数据集根目录。</li>
 <li>用 lerobot-dataset-viz 选择单条回合进行回看。第 1 条用 episode-index 0，第 50 条用 49。此前逐条抽看两路相机关键帧，海绵均落进纸盒。</li>
 </ol><div class="paths"><h3>相关路径</h3><dl>
-<div><dt>数据集根目录</dt><dd><code>/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013</code><br>训练及 Rerun 的本地根路径</dd></div>
-<div><dt>逐帧状态和动作</dt><dd><code>/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013/data</code><br>按 Parquet 文件分块</dd></div>
-<div><dt>双相机视频</dt><dd><code>/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013/videos</code><br>按相机键组织，多个回合可以共用同一个 MP4</dd></div>
-<div><dt>回合与训练元数据</dt><dd><code>/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013/meta</code><br>用于解析、定位回合及归一化</dd></div>
+<div><dt>数据集根目录</dt><dd><code>/path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013</code><br>训练及 Rerun 的本地根路径</dd></div>
+<div><dt>逐帧状态和动作</dt><dd><code>/path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013/data</code><br>按 Parquet 文件分块</dd></div>
+<div><dt>双相机视频</dt><dd><code>/path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013/videos</code><br>按相机键组织，多个回合可以共用同一个 MP4</dd></div>
+<div><dt>回合与训练元数据</dt><dd><code>/path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013/meta</code><br>用于解析、定位回合及归一化</dd></div>
 </dl></div><h3>完整终端命令</h3>
 <details class="command"><summary>Rerun 查看本批第 1 条</summary><div class="content">
 <p class="detail-note">替换 --episode-index 就能看其它回合。此命令读取磁盘数据，适合做离线复盘。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-data-0">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-data-0">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 
 lerobot-dataset-viz \
-  --repo-id dgy/soarm_pick_place_20261201_155013 \
-  --root /home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013 \
+  --repo-id local/soarm_pick_place_20261201_155013 \
+  --root /path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013 \
   --episode-index 0 \
   --mode local
 </code></pre></div></details>
 <h3>完整文件与关键函数</h3>
 <details class="source"><summary>src/lerobot/scripts/lerobot_dataset_viz.py <span class="summary-meta">共 477 行</span></summary>
 <div class="content"><p class="detail-note">从数据集读取指定回合，并把图像、关节状态和动作绘到 Rerun。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/scripts/lerobot_dataset_viz.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/scripts/lerobot_dataset_viz.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-data-0" data-line="168">L168</button><code>visualize_dataset</code> — 按回合取样并送给可视化，数据来自已保存的文件。</li>
 </ul>
@@ -3985,7 +3998,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/datasets/dataset_writer.py <span class="summary-meta">共 713 行</span></summary>
 <div class="content"><p class="detail-note">管理录制回合缓冲、Parquet 分块和相机视频编码。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/datasets/dataset_writer.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/datasets/dataset_writer.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-data-1" data-line="271">L271</button><code>DatasetWriter.save_episode</code> — 把一条回合的数据与元数据写入，更新索引和统计。</li>
 <li><button class="btn line-jump" type="button" data-jump="src-data-1" data-line="441">L441</button><code>DatasetWriter._save_episode_data</code> — 按目标文件大小决定继续追加还是建立下一块 Parquet。</li>
@@ -4707,7 +4720,7 @@ class DatasetWriter:
 </code></pre></div></details>
 <details class="source"><summary>数据集的 meta/info.json <span class="summary-meta">共 139 行</span></summary>
 <div class="content"><p class="detail-note">本批实际的数据结构和特征声明，供你对照相机键、帧率、动作维度和文件模板。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013/meta/info.json</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013/meta/info.json</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-data-2" data-line="2">L2</button><code>codebase_version</code> — 当前为 v3.0。</li>
 <li><button class="btn line-jump" type="button" data-jump="src-data-2" data-line="4">L4</button><code>features</code> — external 与 wrist 是视觉输入，observation.state 表示实际状态，action 表示示教目标。</li>
@@ -4854,7 +4867,7 @@ class DatasetWriter:
 }</code></pre></div></details>
 <details class="source"><summary>数据集的 meta/stats.json <span class="summary-meta">共 632 行</span></summary>
 <div class="content"><p class="detail-note">本批实际的归一化统计量。训练加载数据集时会读取这些统计。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013/meta/stats.json</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013/meta/stats.json</p>
 <div class="code-head"><span>json · 完整原文</span><button class="btn" type="button" data-copy="src-data-3">复制完整源码</button></div>
 <pre tabindex="0"><code id="src-data-3">{
     &quot;observation.images.external&quot;: {
@@ -5498,15 +5511,15 @@ class DatasetWriter:
 <li>log_freq=200 每隔 200 步打印 Loss，save_freq=20000 每隔 20,000 步保存检查点。当前版本用 trackio.enable=false 关闭外部训练记录，policy.push_to_hub=false 让模型留在本机。</li>
 <li>每个 checkpoint 的 pretrained_model/ 内有模型参数、配置和处理器文件。last 当前指向 100000。续训还需要同一检查点里保存的训练信息。</li>
 </ol><div class="paths"><h3>相关路径</h3><dl>
-<div><dt>正式训练输出</dt><dd><code>/home/ubuntu/dgy/outputs/train/act_so101_pick_place_50</code><br>包含 020000、040000、060000、080000、100000 五个检查点</dd></div>
-<div><dt>推理直接使用的目录</dt><dd><code>/home/ubuntu/dgy/outputs/train/act_so101_pick_place_50/checkpoints/last/pretrained_model</code><br>包含权重、配置、输入预处理、动作后处理和训练配置</dd></div>
-<div><dt>固定版本的最终检查点</dt><dd><code>/home/ubuntu/dgy/outputs/train/act_so101_pick_place_50/checkpoints/100000/pretrained_model</code><br>100000 对应一份明确版本，便于核对参数</dd></div>
+<div><dt>正式训练输出</dt><dd><code>/path/to/workspace/outputs/train/act_so101_pick_place_50</code><br>包含 020000、040000、060000、080000、100000 五个检查点</dd></div>
+<div><dt>推理直接使用的目录</dt><dd><code>/path/to/workspace/outputs/train/act_so101_pick_place_50/checkpoints/last/pretrained_model</code><br>包含权重、配置、输入预处理、动作后处理和训练配置</dd></div>
+<div><dt>固定版本的最终检查点</dt><dd><code>/path/to/workspace/outputs/train/act_so101_pick_place_50/checkpoints/100000/pretrained_model</code><br>100000 对应一份明确版本，便于核对参数</dd></div>
 </dl></div><h3>完整终端命令</h3>
 <details class="command"><summary>安装已验证的训练依赖</summary><div class="content">
 <p class="detail-note">本机已装好。单独补齐 Accelerate 时用这条；不重新解析已经可用的 CUDA PyTorch。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-train-0">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-train-0">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 
 uv pip install --python &quot;$CONDA_PREFIX/bin/python&quot; --no-deps &quot;accelerate==1.15.0&quot;
 </code></pre></div></details>
@@ -5514,13 +5527,13 @@ uv pip install --python &quot;$CONDA_PREFIX/bin/python&quot; --no-deps &quot;acc
 <p class="detail-note">参数与这轮正式训练一致。输出目录后缀带时间戳，便于保留已完成的模型。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-train-1">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-train-1">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 
 soarm_run_name=&quot;act_so101_pick_place_50_$(date +%Y%m%d_%H%M%S)&quot;
 
 lerobot-train \
-  --dataset.repo_id=dgy/soarm_pick_place_20261201_155013 \
-  --dataset.root=/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013 \
+  --dataset.repo_id=local/soarm_pick_place_20261201_155013 \
+  --dataset.root=/path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013 \
   --dataset.video_backend=pyav \
   --policy.type=act \
   --policy.device=cuda \
@@ -5532,7 +5545,7 @@ lerobot-train \
   --steps=100000 \
   --log_freq=200 \
   --save_freq=20000 \
-  --output_dir=&quot;/home/ubuntu/dgy/outputs/train/$soarm_run_name&quot; \
+  --output_dir=&quot;/path/to/workspace/outputs/train/$soarm_run_name&quot; \
   --job_name=&quot;$soarm_run_name&quot; \
   --trackio.enable=false \
   --policy.push_to_hub=false
@@ -5541,10 +5554,10 @@ lerobot-train \
 <p class="detail-note">训练曾中断且已经保存 checkpoint 时使用。当前这轮 100,000 步已完成。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-train-2">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-train-2">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 
 lerobot-train \
-  --config_path=/home/ubuntu/dgy/outputs/train/act_so101_pick_place_50/checkpoints/last/pretrained_model/train_config.json \
+  --config_path=/path/to/workspace/outputs/train/act_so101_pick_place_50/checkpoints/last/pretrained_model/train_config.json \
   --resume=true
 </code></pre></div></details>
 <details class="command"><summary>在另一个终端监看显卡</summary><div class="content">
@@ -5555,7 +5568,7 @@ lerobot-train \
 <h3>完整文件与关键函数</h3>
 <details class="source"><summary>src/lerobot/scripts/lerobot_train.py <span class="summary-meta">共 1077 行</span></summary>
 <div class="content"><p class="detail-note">训练入口，建立数据加载器、策略和优化器，循环训练并保存检查点。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/scripts/lerobot_train.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/scripts/lerobot_train.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-train-0" data-line="529">L529</button><code>train</code> — 解析配置、加载 LeRobotDataset 与策略，执行训练更新、打印日志和保存模型。</li>
 <li><button class="btn line-jump" type="button" data-jump="src-train-0" data-line="181">L181</button><code>update_policy</code> — 执行一个训练更新，包括计算损失、反向传播和优化器更新。</li>
@@ -6641,7 +6654,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/policies/act/configuration_act.py <span class="summary-meta">共 178 行</span></summary>
 <div class="content"><p class="detail-note">声明动作分块、归一化方案、ResNet 视觉骨干和 Transformer 的参数。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/policies/act/configuration_act.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/policies/act/configuration_act.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-train-1" data-line="24">L24</button><code>ACTConfig</code> — 训练与推理都会读取这类配置。两处使用同一动作维度、相机输入和模型结构。</li>
 <li><button class="btn line-jump" type="button" data-jump="src-train-1" data-line="85">L85</button><code>chunk_size 与 n_action_steps</code> — 前者是网络预测长度，后者是执行端消耗长度。</li>
@@ -6828,7 +6841,7 @@ class ACTConfig(PreTrainedConfig):
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/policies/act/processor_act.py <span class="summary-meta">共 50 行</span></summary>
 <div class="content"><p class="detail-note">组装模型输入的批处理、归一化与设备迁移，以及输出动作的反归一化。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/policies/act/processor_act.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/policies/act/processor_act.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-train-2" data-line="29">L29</button><code>make_act_pre_post_processors</code> — 训练和推理共同使用的输入与输出处理接口。</li>
 </ul>
@@ -6886,13 +6899,13 @@ def make_act_pre_post_processors(
 </code></pre></div></details>
 <details class="source"><summary>检查点的 train_config.json <span class="summary-meta">共 296 行</span></summary>
 <div class="content"><p class="detail-note">保存 100,000 步这轮真实使用的完整配置。可以核对数据目录、学习率、设备、批大小、总步数及保存频率。</p>
-<p class="file-path">/home/ubuntu/dgy/outputs/train/act_so101_pick_place_50/checkpoints/100000/pretrained_model/train_config.json</p>
+<p class="file-path">/path/to/workspace/outputs/train/act_so101_pick_place_50/checkpoints/100000/pretrained_model/train_config.json</p>
 <div class="code-head"><span>json · 完整原文</span><button class="btn" type="button" data-copy="src-train-3">复制完整源码</button></div>
 <pre tabindex="0"><code id="src-train-3">{
     &quot;dataset&quot;: {
-        &quot;repo_id&quot;: &quot;dgy/soarm_pick_place_20261201_155013&quot;,
+        &quot;repo_id&quot;: &quot;local/soarm_pick_place_20261201_155013&quot;,
         &quot;repo_type&quot;: &quot;dataset&quot;,
-        &quot;root&quot;: &quot;/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013&quot;,
+        &quot;root&quot;: &quot;/path/to/workspace/soarm-lerobot/datasets/soarm_pick_place_20261201_155013&quot;,
         &quot;episodes&quot;: null,
         &quot;exclude_episodes&quot;: null,
         &quot;image_transforms&quot;: {
@@ -7063,7 +7076,7 @@ def make_act_pre_post_processors(
         &quot;optimizer_fused&quot;: null
     },
     &quot;reward_model&quot;: null,
-    &quot;output_dir&quot;: &quot;/home/ubuntu/dgy/outputs/train/act_so101_pick_place_50&quot;,
+    &quot;output_dir&quot;: &quot;/path/to/workspace/outputs/train/act_so101_pick_place_50&quot;,
     &quot;job_name&quot;: &quot;act_so101_pick_place_50&quot;,
     &quot;resume&quot;: false,
     &quot;seed&quot;: 1000,
@@ -7186,7 +7199,7 @@ def make_act_pre_post_processors(
 }</code></pre></div></details>
 <details class="source"><summary>检查点的 config.json <span class="summary-meta">共 74 行</span></summary>
 <div class="content"><p class="detail-note">最终模型的结构与输入输出字段。训练时保存的 n_action_steps 是 100，真机命令覆盖成 60。</p>
-<p class="file-path">/home/ubuntu/dgy/outputs/train/act_so101_pick_place_50/checkpoints/100000/pretrained_model/config.json</p>
+<p class="file-path">/path/to/workspace/outputs/train/act_so101_pick_place_50/checkpoints/100000/pretrained_model/config.json</p>
 <div class="code-head"><span>json · 完整原文</span><button class="btn" type="button" data-copy="src-train-4">复制完整源码</button></div>
 <pre tabindex="0"><code id="src-train-4">{
     &quot;type&quot;: &quot;act&quot;,
@@ -7271,32 +7284,33 @@ def make_act_pre_post_processors(
 <li>每组 ACT 预测 100 个未来动作。在 30 FPS 下，15 步约 0.5 秒换一组，30 步约 1 秒，60 步约 2 秒。较短的组切换更频繁，较长的组能保留分块后半段的动作。</li>
 <li>15 步那轮肘部目标约每半秒跳变。30 步那轮搬运成功，但停在盒上方。对它最后一帧做离线回放时，第 30 步的夹爪目标为 1.8%，第 44 步为 14.3%，第 60 步为 29.1%。60 步真机测试约第 18 秒已入盒。</li>
 <li>从 Rerun 区分策略和硬件：action 是目标，observation 是实测。目标和实测一起抖时先看策略的指令切换；目标明显张开而实测几乎不动时，再查夹爪执行与通信。</li>
-<li>/reset 回到本次启动捕获的初始姿势，保持连接以便再测。/stop 在正常退出前回位并检查各关节与夹爪，再断开并释放扭矩。回位超时会列剩余位置差。动作异常时直接切断电机电源。</li>
+<li>/reset 回到本次启动捕获的初始姿势，保持连接以便再测。/stop 在正常退出前回位并检查各关节与夹爪；搭配 <code>--robot.disable_torque_on_disconnect=false</code> 时断开串口后继续保持舵机扭矩（与实测日志一致，防止悬空下落）。回位超时会列剩余位置差。连接前请先将机械臂置于有支撑的安全姿态；动作异常时直接切断电机电源。</li>
 </ol><div class="paths"><h3>相关路径</h3><dl>
-<div><dt>本轮 ACT 推理模型</dt><dd><code>/home/ubuntu/dgy/outputs/train/act_so101_pick_place_50/checkpoints/last/pretrained_model</code><br>作为 --policy.path 的参数，包含完整的策略文件</dd></div>
-<div><dt>推理与交互源码</dt><dd><code>/home/ubuntu/dgy/soarm-lerobot/src/lerobot/rollout</code><br>包含上下文构建、策略循环、交互命令和回位</dd></div>
-<div><dt>ACT 模型源码</dt><dd><code>/home/ubuntu/dgy/soarm-lerobot/src/lerobot/policies/act</code><br>包含训练配置、动作预测、队列执行和处理器</dd></div>
+<div><dt>本轮 ACT 推理模型</dt><dd><code>/path/to/workspace/outputs/train/act_so101_pick_place_50/checkpoints/last/pretrained_model</code><br>作为 --policy.path 的参数，包含完整的策略文件</dd></div>
+<div><dt>推理与交互源码</dt><dd><code>/path/to/workspace/soarm-lerobot/src/lerobot/rollout</code><br>包含上下文构建、策略循环、交互命令和回位</dd></div>
+<div><dt>ACT 模型源码</dt><dd><code>/path/to/workspace/soarm-lerobot/src/lerobot/policies/act</code><br>包含训练配置、动作预测、队列执行和处理器</dd></div>
 </dl></div><h3>完整终端命令</h3>
 <details class="command"><summary>60 步 · 完整真机推理命令</summary><div class="content">
 <p class="detail-note">当前已经验证过的抓放设置。n_action_steps=60 只在运行时覆盖执行步数。/start、/reset 与 /stop 在原终端输入。</p>
 <div class="code-head"><span>Bash</span><button class="btn" type="button" data-copy="cmd-rollout-0">复制完整命令</button></div>
 <pre tabindex="0"><code id="cmd-rollout-0">conda activate soarm
-cd /home/ubuntu/dgy/soarm-lerobot
+cd /path/to/workspace/soarm-lerobot
 
 lerobot-rollout \
   --strategy.type=base \
   --inference.type=sync \
-  --policy.path=/home/ubuntu/dgy/outputs/train/act_so101_pick_place_50/checkpoints/last/pretrained_model \
+  --policy.path=/path/to/workspace/outputs/train/act_so101_pick_place_50/checkpoints/last/pretrained_model \
   --policy.n_action_steps=60 \
   --device=cuda \
   --robot.type=so101_follower \
-  --robot.port=/dev/serial/by-id/usb-1a86_USB_Single_Serial_5CE7002403-if00 \
-  --robot.id=soarm_follower-dgy \
+  --robot.port=&quot;/dev/serial/by-id/&lt;YOUR_FOLLOWER_SERIAL&gt;&quot; \
+  --robot.id=so101_follower \
   --robot.hold_position_on_connect=true \
+  --robot.disable_torque_on_disconnect=false \
   --robot.max_relative_target=5 \
   --robot.cameras=&#x27;{
-    external: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG},
-    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0, width: 640, height: 480, fps: 30, fourcc: MJPG}
+    external: {type: opencv, index_or_path: /dev/v4l/by-path/&lt;YOUR_EXTERNAL_CAM&gt;, width: 640, height: 480, fps: 30, fourcc: MJPG},
+    wrist: {type: opencv, index_or_path: /dev/v4l/by-path/&lt;YOUR_WRIST_CAM&gt;, width: 640, height: 480, fps: 30, fourcc: MJPG}
   }&#x27; \
   --task=&quot;Pick up the object and place it at the target&quot; \
   --fps=30 \
@@ -7311,7 +7325,7 @@ lerobot-rollout \
 <h3>完整文件与关键函数</h3>
 <details class="source"><summary>src/lerobot/scripts/lerobot_rollout.py <span class="summary-meta">共 293 行</span></summary>
 <div class="content"><p class="detail-note">真机推理命令行入口，负责打开可视化、加载策略、建立会话和退出清理。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/scripts/lerobot_rollout.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/scripts/lerobot_rollout.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-0" data-line="228">L228</button><code>rollout</code> — 按 CLI 创建上下文与运行策略。interactive=true 时进入终端交互会话。</li>
 </ul>
@@ -7612,7 +7626,7 @@ if __name__ == &quot;__main__&quot;:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/rollout/configs.py <span class="summary-meta">共 472 行</span></summary>
 <div class="content"><p class="detail-note">定义 base 策略、推理后端、相机显示、运行时长、交互和回位等 CLI 参数。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/rollout/configs.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/rollout/configs.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-1" data-line="279">L279</button><code>RolloutConfig</code> — 声明 --fps、--duration 等运行参数，并载入 --policy.path 指向的策略配置。</li>
 </ul>
@@ -8092,7 +8106,7 @@ class RolloutConfig:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/rollout/context.py <span class="summary-meta">共 895 行</span></summary>
 <div class="content"><p class="detail-note">把策略、处理器、设备与数据特征连接成运行上下文。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/rollout/context.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/rollout/context.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-2" data-line="376">L376</button><code>_connect_rollout_hardware</code> — 首次读从臂观测，将 .pos 关节值与夹爪值存为本次初始位。</li>
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-2" data-line="478">L478</button><code>build_rollout_context</code> — 加载权重与处理器，核对相机与动作顺序，创建同步推理后端。</li>
@@ -8996,7 +9010,7 @@ def build_remote_rollout_context(
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/inference/sync.py <span class="summary-meta">共 183 行</span></summary>
 <div class="content"><p class="detail-note">把每次观测交给输入预处理和 ACT，输出反归一化后的执行目标。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/inference/sync.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/inference/sync.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-3" data-line="94">L94</button><code>SyncInferenceEngine.get_action</code> — 把当前相机与关节输入转为模型张量，调 select_action，最后得到六维实际控制目标。</li>
 </ul>
@@ -9187,7 +9201,7 @@ class SyncInferenceEngine(InferenceEngine):
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/policies/act/modeling_act.py <span class="summary-meta">共 757 行</span></summary>
 <div class="content"><p class="detail-note">ACT 模型的完整实现，包括训练损失、动作分块预测和推理队列。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/policies/act/modeling_act.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/policies/act/modeling_act.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-4" data-line="129">L129</button><code>ACTPolicy.predict_action_chunk</code> — 从两路相机和关节状态预测完整的 100 步动作分块。</li>
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-4" data-line="104">L104</button><code>ACTPolicy.select_action</code> — 队列空时计算新分块，只把前 n_action_steps 放进队列，然后每个控制周期取出一个动作。</li>
@@ -9953,7 +9967,7 @@ def get_activation_fn(activation: str) -&gt; Callable:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/rollout/strategies/base.py <span class="summary-meta">共 102 行</span></summary>
 <div class="content"><p class="detail-note">base 的运行循环，读取观测、推理、下发动作和记录 Rerun 曲线。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/rollout/strategies/base.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/rollout/strategies/base.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-5" data-line="44">L44</button><code>BaseStrategy.run</code> — 受 --fps 与 --duration 控制，持续采样并把动作下发给从臂。</li>
 </ul>
@@ -10063,7 +10077,7 @@ class BaseStrategy(RolloutStrategy):
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/rollout/interactive.py <span class="summary-meta">共 409 行</span></summary>
 <div class="content"><p class="detail-note">响应终端输入的 /start、/reset 和 /stop。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/rollout/interactive.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/rollout/interactive.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-6" data-line="270">L270</button><code>InteractiveSession._cmd_start</code> — 启动本段真机控制。</li>
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-6" data-line="368">L368</button><code>InteractiveSession._cmd_reset</code> — 请求回到启动位，保持会话可继续。</li>
@@ -10482,7 +10496,7 @@ class InteractiveSession:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/rollout/controller.py <span class="summary-meta">共 492 行</span></summary>
 <div class="content"><p class="detail-note">组织开始、暂停、回位、停止和异常处理，协调交互与控制线程。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/rollout/controller.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/rollout/controller.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-7" data-line="463">L463</button><code>RolloutController._reset_robot</code> — 暂停推理后执行回位。根据实际结果发出回位完成或失败事件。</li>
 </ul>
@@ -10982,7 +10996,7 @@ class RolloutController:
 </code></pre></div></details>
 <details class="source"><summary>src/lerobot/rollout/strategies/core.py <span class="summary-meta">共 608 行</span></summary>
 <div class="content"><p class="detail-note">动作下发、设备退出和回到启动位的共用实现。这里包含本次新增的 SO-ARM 到位核验。</p>
-<p class="file-path">/home/ubuntu/dgy/soarm-lerobot/src/lerobot/rollout/strategies/core.py</p>
+<p class="file-path">/path/to/workspace/soarm-lerobot/src/lerobot/rollout/strategies/core.py</p>
 <ul class="points">
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-8" data-line="285">L285</button><code>RolloutStrategy._teardown_hardware</code> — 正常退出时根据 return_to_initial_position 决定是否执行回位，然后断开设备。</li>
 <li><button class="btn line-jump" type="button" data-jump="src-rollout-8" data-line="340">L340</button><code>RolloutStrategy.return_to_initial_position</code> — 从当前实测姿势插值到启动姿势，SO-ARM 长行程会相应延长运动时间。</li>

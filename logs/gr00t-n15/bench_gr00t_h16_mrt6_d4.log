@@ -3,13 +3,13 @@
 [2m2026-12-03T03:19:31.897261Z[0m [33m WARN[0m [2megui_wgpu::winit[0m[2m:[0m Transparent window was requested, but the active wgpu surface does not support a `CompositeAlphaMode` with transparency.
 INFO Rerun source: gr00t_so101_live.
 INFO GR00T server ready at 127.0.0.1:5555 (front + wrist).
-INFO Motion diagnostics: /home/ubuntu/dgy/logs/three-model-benchmark/bench_gr00t_h16_mrt6_d4_111918.jsonl
+INFO Motion diagnostics: /path/to/workspace/logs/three-model-benchmark/bench_gr00t_h16_mrt6_d4_111918.jsonl
 [2m2026-12-03T03:19:31.985243Z[0m [32m INFO[0m [2mre_grpc_server[0m[2m:[0m Listening for gRPC connections on 0.0.0.0:9876. Connect by running `rerun --connect rerun+http://127.0.0.1:9876/proxy`
-INFO OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0) connected.
+INFO OpenCVCamera(/dev/v4l/by-path/<YOUR_EXTERNAL_CAM>) connected.
 [2m2026-12-03T03:19:33.732566Z[0m [33m WARN[0m [2mureq::unversioned::transport::no_proxy[0m[2m:[0m Enable feature socks-proxy to use proxy
                                 configured by environment variables
-INFO OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0) connected.
-INFO soarm_follower-dgy SOFollower connected.
+INFO OpenCVCamera(/dev/v4l/by-path/<YOUR_WRIST_CAM>) connected.
+INFO so101_follower SOFollower connected.
 INFO Captured Home: {'shoulder_pan.pos': -5.538461538461538, 'shoulder_lift.pos': -97.05494505494505, 'elbow_flex.pos': 96.65934065934066, 'wrist_flex.pos': 55.604395604395606, 'wrist_roll.pos': 12.967032967032967, 'gripper.pos': 5.425318151373074}
 INFO Trial 1/1 for 50.0 s. Chunk: 16/16, target weight 0.30, step limit 0.9°, step change limit 0.25°.
 WARNING Relative goal position magnitude had to be clamped to be safe.
@@ -619,8 +619,8 @@ WARNING Waypoint shoulder_lift.pos lagged by 5.1° (<=8.0°); continuing toward 
 WARNING Waypoint shoulder_lift.pos lagged by 5.0° (<=8.0°); continuing toward Home.
 INFO SO-ARM reached its initial arm and gripper positions.
 INFO Home verified after trial 1: {'shoulder_pan.pos': -5.8901098901098905, 'shoulder_lift.pos': -96.52747252747253, 'elbow_flex.pos': 96.65934065934066, 'wrist_flex.pos': 56.395604395604394, 'wrist_roll.pos': 12.967032967032967, 'gripper.pos': 4.8894842598794375}
-INFO OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0) disconnected.
-INFO OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0) disconnected.
-INFO soarm_follower-dgy SOFollower disconnected.
+INFO OpenCVCamera(/dev/v4l/by-path/<YOUR_EXTERNAL_CAM>) disconnected.
+INFO OpenCVCamera(/dev/v4l/by-path/<YOUR_WRIST_CAM>) disconnected.
+INFO so101_follower SOFollower disconnected.
 INFO Trial ended.
 [2m2026-12-03T03:20:47.098079Z[0m [33m WARN[0m [2mre_viewer::app[0m[2m:[0m Data source has left unexpectedly: h2 protocol error: error reading a body from connection, source: rerun+http://127.0.0.1:9880/proxy

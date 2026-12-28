@@ -6,7 +6,7 @@ INFO 2026-12-03 11:21:31 _rollout.py:233 Initializing rerun visualization (ip=No
 [2m2026-12-03T03:21:31.761875Z[0m [33m WARN[0m [2megui_wgpu::winit[0m[2m:[0m Transparent window was requested, but the active wgpu surface does not support a `CompositeAlphaMode` with transparency.
 [2m2026-12-03T03:21:31.915954Z[0m [32m INFO[0m [2mre_grpc_server[0m[2m:[0m Listening for gRPC connections on 0.0.0.0:9877. Connect by running `rerun --connect rerun+http://127.0.0.1:9877/proxy`
 INFO 2026-12-03 11:21:31 _rollout.py:250 Building rollout context...
-INFO 2026-12-03 11:21:31 /context.py:501 Loading policy from '/home/ubuntu/dgy/outputs/train/act_so101_pick_place_50/checkpoints/last/pretrained_model'...
+INFO 2026-12-03 11:21:31 /context.py:501 Loading policy from '/path/to/workspace/outputs/train/act_so101_pick_place_50/checkpoints/last/pretrained_model'...
 Loading weights from local directory
 INFO 2026-12-03 11:21:32 /context.py:538 Policy loaded: type=act, device=cuda
 INFO 2026-12-03 11:21:32 /context.py:647 Creating inference engine (type=sync)...
@@ -15,9 +15,9 @@ INFO 2026-12-03 11:21:32 ence/sync.py:71 SyncInferenceEngine initialized (device
 INFO 2026-12-03 11:21:32 /context.py:380 Connecting robot (so_follower)...
 [2m2026-12-03T03:21:33.550898Z[0m [33m WARN[0m [2mureq::unversioned::transport::no_proxy[0m[2m:[0m Enable feature socks-proxy to use proxy
                                 configured by environment variables
-INFO 2026-12-03 11:21:33 a_opencv.py:198 OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0) connected.
-INFO 2026-12-03 11:21:35 a_opencv.py:198 OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0) connected.
-INFO 2026-12-03 11:21:35 follower.py:128 soarm_follower-dgy SOFollower connected.
+INFO 2026-12-03 11:21:33 a_opencv.py:198 OpenCVCamera(/dev/v4l/by-path/<YOUR_EXTERNAL_CAM>) connected.
+INFO 2026-12-03 11:21:35 a_opencv.py:198 OpenCVCamera(/dev/v4l/by-path/<YOUR_WRIST_CAM>) connected.
+INFO 2026-12-03 11:21:35 follower.py:128 so101_follower SOFollower connected.
 INFO 2026-12-03 11:21:35 /context.py:382 Robot connected: so_follower
 INFO 2026-12-03 11:21:35 /context.py:385 Captured initial robot position (6 keys)
 INFO 2026-12-03 11:21:35 /context.py:672 Rollout context assembled successfully
@@ -1113,8 +1113,8 @@ WARNING 2026-12-03 11:22:14 ts/utils.py:167 Relative goal position magnitude had
                          'safe goal_pos': -72.42857142857143}}
 INFO 2026-12-03 11:22:15 ies/core.py:398 SO-ARM reached its initial arm and gripper positions.
 INFO 2026-12-03 11:22:15 ies/core.py:327 Disconnecting robot: disable_torque_on_disconnect=False; a prior hold command does not guarantee pose retention after disconnect
-INFO 2026-12-03 11:22:15 a_opencv.py:637 OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.4:1.0-video-index0) disconnected.
-INFO 2026-12-03 11:22:15 a_opencv.py:637 OpenCVCamera(/dev/v4l/by-path/pci-0000:00:14.0-usb-0:9.3:1.0-video-index0) disconnected.
-INFO 2026-12-03 11:22:15 follower.py:234 soarm_follower-dgy SOFollower disconnected.
+INFO 2026-12-03 11:22:15 a_opencv.py:637 OpenCVCamera(/dev/v4l/by-path/<YOUR_EXTERNAL_CAM>) disconnected.
+INFO 2026-12-03 11:22:15 a_opencv.py:637 OpenCVCamera(/dev/v4l/by-path/<YOUR_WRIST_CAM>) disconnected.
+INFO 2026-12-03 11:22:15 follower.py:234 so101_follower SOFollower disconnected.
 INFO 2026-12-03 11:22:15 ies/base.py:102 Base strategy teardown complete
 INFO 2026-12-03 11:22:15 _rollout.py:283 Rollout finished

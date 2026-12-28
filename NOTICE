@@ -1,0 +1,14 @@
+SO-101 VLA Pick-and-Place Benchmark
+
+This project includes material derived from Hugging Face LeRobot
+(https://github.com/huggingface/lerobot), distributed under the Apache
+License, Version 2.0.
+
+The manual recorder in scripts/soarm_manual_record.py is adapted from
+LeRobot. The source excerpts embedded in docs/act-workflow-guide.html
+include LeRobot code and local adaptations. Original copyright and license
+notices in that material are retained.
+
+The changes in patches/soarm-lerobot-modifications.patch are based on the
+Seeed-Projects LeRobot fork. The upstream revision and application
+instructions are recorded in patches/UPSTREAM.md.

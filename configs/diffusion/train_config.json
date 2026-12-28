@@ -1,8 +1,8 @@
 {
     "dataset": {
-        "repo_id": "dgy/soarm_pick_place_20261201_155013",
+        "repo_id": "local/so101_pick_place_50",
         "repo_type": "dataset",
-        "root": "/home/ubuntu/dgy/soarm-lerobot/tests/dgytestsshuju/soarm_pick_place_20261201_155013",
+        "root": "/path/to/datasets/so101_pick_place_50",
         "episodes": null,
         "exclude_episodes": null,
         "image_transforms": {
@@ -183,7 +183,7 @@
         "scheduler_warmup_steps": 500
     },
     "reward_model": null,
-    "output_dir": "/home/ubuntu/dgy/outputs/train/diffusion_so101_pick_place_50",
+    "output_dir": "/path/to/outputs/train/diffusion_so101_pick_place_50",
     "job_name": "diffusion_so101_pick_place_50",
     "resume": false,
     "seed": 1000,
